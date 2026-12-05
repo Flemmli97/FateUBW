@@ -47,7 +47,7 @@ public class RenderEAItem extends BlockEntityWithoutLevelRenderer {
         // offset of a json based item model and an entity model
         poseStack.translate(8 / 16., 24 / 16., 8 / 16.);
         poseStack.pushPose();
-        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        poseStack.scale(1.0F, -1.0F, 1.0F);
         VertexConsumer builder = ItemRenderer.getFoilBufferDirect(buffer, model.renderType(TEXTURE), true, stack.hasFoil());
         model.spinBlade(ClientHandler.clientTick, ClientHandler.getPartialTicks());
         model.renderToBuffer(poseStack, builder, combinedLight, combinedOverlay, CommonColors.WHITE);

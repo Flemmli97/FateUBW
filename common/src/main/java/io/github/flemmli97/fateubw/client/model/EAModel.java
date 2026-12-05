@@ -18,7 +18,7 @@ public class EAModel extends Model implements ExtendedModel {
     protected final ReloadableCache<BedrockAnimations> animation;
 
     public EAModel() {
-        super(RenderType::entitySolid);
+        super(RenderType::entityCutoutNoCull);
         this.model = GeoModelManager.getInstance().getModel(Fate.modRes("enuma_elish"));
         this.animation = GeoAnimationManager.getInstance().getAnimation(Fate.modRes("enuma_elish"));
     }
