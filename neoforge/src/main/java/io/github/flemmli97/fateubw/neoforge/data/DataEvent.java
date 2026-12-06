@@ -47,6 +47,7 @@ public class DataEvent {
         data.addProvider(true, new Lang(output));
         data.addProvider(true, new ParticleGen(output, fileHelper));
         data.addProvider(true, new RecipesGen(output, provider));
+        data.addProvider(true, new ServantClassGen(output, provider));
         data.addProvider(true, new SoundGen(output, fileHelper));
 
         data.addProvider(true, new BiomeTagGen(output, provider, fileHelper));

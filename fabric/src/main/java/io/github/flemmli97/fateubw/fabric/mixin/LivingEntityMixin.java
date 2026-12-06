@@ -1,5 +1,7 @@
 package io.github.flemmli97.fateubw.fabric.mixin;
 
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import io.github.flemmli97.fateubw.common.event.EventCalls;
 import io.github.flemmli97.fateubw.common.items.SwingItem;
 import net.minecraft.world.InteractionHand;
@@ -23,9 +25,15 @@ public abstract class LivingEntityMixin {
     public abstract ItemStack getItemInHand(InteractionHand hand);
 
     @Inject(method = "hurt", at = @At(value = "HEAD"), cancellable = true)
-    private void onAttacked(DamageSource damageSrc, float damageAmount, CallbackInfoReturnable<Boolean> info) {
-        if (EventCalls.onHurt((LivingEntity) (Object) this, damageSrc, damageAmount))
+    private void onAttacked(DamageSource damageSrc, float damageAmount, CallbackInfoReturnable<Boolean> info, @Share("fate_damage_mod") LocalFloatRef damage) {
+        damage.set(damageAmount);
+        if (EventCalls.onHurt((LivingEntity) (Object) this, damageSrc, damageAmount, damage::set))
             info.setReturnValue(false);
+    }
+
+    @ModifyVariable(method = "hurt", at = @At(value = "HEAD"), argsOnly = true)
+    private float onAttackedDamage(float damage, @Share("fate_damage_mod") LocalFloatRef damageRef) {
+        return damageRef.get();
     }
 
     @ModifyVariable(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"), argsOnly = true)

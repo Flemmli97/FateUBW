@@ -1,0 +1,11 @@
+{
+  "damage_bonus": {
+    "fateubw:archer": 1.25,
+    "fateubw:assassin": 1.25,
+    "fateubw:berserker": 1.25,
+    "fateubw:caster": 1.25,
+    "fateubw:lancer": 1.25,
+    "fateubw:rider": 1.25,
+    "fateubw:saber": 1.25
+  }
+}

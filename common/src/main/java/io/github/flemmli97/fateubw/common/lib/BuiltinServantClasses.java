@@ -10,7 +10,7 @@ public class BuiltinServantClasses {
     public static final ResourceLocation LANCER = Fate.modRes("lancer");
     public static final ResourceLocation ARCHER = Fate.modRes("archer");
     public static final ResourceLocation CASTER = Fate.modRes("caster");
-    public static final ResourceLocation BERSERKER = Fate.modRes("berserker");
     public static final ResourceLocation RIDER = Fate.modRes("rider");
     public static final ResourceLocation ASSASSIN = Fate.modRes("assassin");
+    public static final ResourceLocation BERSERKER = Fate.modRes("berserker");
 }

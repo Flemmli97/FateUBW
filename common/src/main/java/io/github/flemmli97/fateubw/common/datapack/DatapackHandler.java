@@ -13,10 +13,12 @@ public class DatapackHandler {
 
     public static final GrailLootManager LOOT_TABLES = new GrailLootManager();
     public static final EntityPropsManager SERVANT_PROPS = new EntityPropsManager();
+    private static final ServantClassManager SERVANT_CLASSES = new ServantClassManager();
 
     public static void addListeners(Consumer<ListenerExtension> cons) {
         cons.accept(LOOT_TABLES);
         cons.accept(SERVANT_PROPS);
+        cons.accept(SERVANT_CLASSES);
     }
 
     public static Optional<GrailLootTable> getLootTable(ResourceLocation res) {
@@ -29,5 +31,9 @@ public class DatapackHandler {
 
     public static Map<ResourceLocation, Component> getTablesForClient() {
         return LOOT_TABLES.clientTableMap();
+    }
+
+    public static ServantClassManager getServantClasses() {
+        return SERVANT_CLASSES;
     }
 }

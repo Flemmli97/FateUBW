@@ -1,0 +1,7 @@
+{
+  "damage_bonus": {
+    "fateubw:berserker": 1.25,
+    "fateubw:caster": 0.75,
+    "fateubw:rider": 1.25
+  }
+}

@@ -70,7 +70,7 @@ public class EventHandler {
 
     @SubscribeEvent
     public static void livingAttack(LivingIncomingDamageEvent event) {
-        event.setCanceled(EventCalls.onHurt(event.getEntity(), event.getSource(), event.getAmount()));
+        event.setCanceled(EventCalls.onHurt(event.getEntity(), event.getSource(), event.getAmount(), event::setAmount));
     }
 
     @SubscribeEvent

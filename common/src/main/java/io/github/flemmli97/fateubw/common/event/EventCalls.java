@@ -1,7 +1,9 @@
 package io.github.flemmli97.fateubw.common.event;
 
+import io.github.flemmli97.fateubw.api.entity.ServantLike;
 import io.github.flemmli97.fateubw.common.attachment.RealityMarbleConstraint;
 import io.github.flemmli97.fateubw.common.config.CommonConfig;
+import io.github.flemmli97.fateubw.common.datapack.DatapackHandler;
 import io.github.flemmli97.fateubw.common.effects.PetrificationEffect;
 import io.github.flemmli97.fateubw.common.entity.BaseServant;
 import io.github.flemmli97.fateubw.common.lib.FateTags;
@@ -34,6 +36,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class EventCalls {
 
@@ -93,7 +96,7 @@ public class EventCalls {
         return !entity.hasEffect(FateMobEffects.GAE_BUIDHE.asHolder());
     }
 
-    public static boolean onHurt(LivingEntity entity, DamageSource damageSource, float damage) {
+    public static boolean onHurt(LivingEntity entity, DamageSource damageSource, float damage, Consumer<Float> setDamage) {
         if (damageSource.getEntity() instanceof LivingEntity) {
             MobEffectInstance eff = entity.getEffect(FateMobEffects.PETRIFICATION.asHolder());
             if (eff != null && eff.getAmplifier() >= PetrificationEffect.MAX_PROGRESS) {
@@ -101,6 +104,10 @@ public class EventCalls {
                 entity.hurt(damageSource, damage * 2);
                 return true;
             }
+        }
+        if (damageSource.getEntity() instanceof ServantLike<?> servant && entity instanceof ServantLike<?> target) {
+            setDamage.accept((float) (damage * DatapackHandler.getServantClasses().get(servant.props().servantClass())
+                    .damageBonusAgainst(target)));
         }
         if (damageSource.is(DamageTypeTags.IS_PROJECTILE) && !damageSource.is(DamageTypeTags.BYPASSES_ARMOR)) {
             AttributeInstance att = entity.getAttribute(FateAttributes.PROJECTILE_BLOCK_CHANCE.asHolder());
