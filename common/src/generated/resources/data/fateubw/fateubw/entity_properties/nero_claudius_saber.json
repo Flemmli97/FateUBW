@@ -10,7 +10,7 @@
     "minecraft:generic.armor_toughness": 8.0,
     "minecraft:generic.attack_damage": 14.0,
     "minecraft:generic.max_health": 475.0,
-    "minecraft:generic.movement_speed": 0.34
+    "minecraft:generic.movement_speed": 0.28
   },
   "class": "fateubw:saber",
   "noble_phantasm_cost": 70,

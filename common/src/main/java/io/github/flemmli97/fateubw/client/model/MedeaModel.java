@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class MedeaModel<T extends Medea> extends ServantModel<T> {
 
-    public static final ResourceLocation LOCATION = ClientRegister.servantLocation(FateEntities.MEDEA);
+    public static final ResourceLocation LOCATION = ClientRegister.servantLocation(FateEntities.MEDEA_CASTER);
 
     private ModelPartsContainer.ModelPartExtended cloak;
     private ModelPartsContainer.ModelPartExtended hat;

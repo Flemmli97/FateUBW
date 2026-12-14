@@ -35,7 +35,7 @@ public class MagicBufCircle extends Entity implements TraceableEntity {
 
     public MagicBufCircle(EntityType<?> entityTypeIn, Level level) {
         super(entityTypeIn, level);
-        this.maxLivingTicks = DatapackHandler.SERVANT_PROPS.get(FateEntities.MEDEA.get())
+        this.maxLivingTicks = DatapackHandler.SERVANT_PROPS.get(FateEntities.MEDEA_CASTER.get())
                 .getConfig(ServantExtraData.MAGIC_CIRCLE_DURATION);
     }
 

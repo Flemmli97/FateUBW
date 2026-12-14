@@ -134,6 +134,19 @@ public class FateRenders extends RenderType {
         return RenderType.create("fateubw:texture_full_bright", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 256, true, true, compositeState);
     });
 
+    private static final Function<ResourceLocation, RenderType> ENTITY_TRANSLUCENT_SEPARATE = Util.memoize((p_286156_) -> {
+        CompositeState rendertype$compositestate = RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new RenderStateShard.TextureStateShard(p_286156_, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true);
+        return create("fateubw:entity_translucent_separate", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true, rendertype$compositestate);
+    });
+
+    /**
+     * Equivalent to {@link RenderType#entityTranslucent(ResourceLocation, boolean)} with outline = true
+     * But by having this as a new RenderType it will be treated as a new buffer and some translucent issues will be resolved
+     */
+    public static RenderType entityTranslucentSeparate(ResourceLocation location) {
+        return ENTITY_TRANSLUCENT_SEPARATE.apply(location);
+    }
+
     private static boolean init;
 
     public static void registerShader() {

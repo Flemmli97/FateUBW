@@ -32,7 +32,8 @@ import org.joml.Vector3f;
 import java.util.List;
 import java.util.Map;
 
-public class ServantModel<T extends LivingEntity & AnimatedEntity & ServantModelLike> extends ExtendedEntityModel<T> implements ItemHolderModel, HeadedModel, IPreRenderUpdate<T> {
+public class ServantModel<T extends LivingEntity & AnimatedEntity & ServantModelLike> extends ExtendedEntityModel<T> implements ItemHolderModel, HeadedModel,
+        IPreRenderUpdate<T>, TranslucentPartModel {
 
     public static final ResourceLocation DEFAULT_ANIMATION = Fate.modRes("servant/generic");
 

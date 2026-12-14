@@ -120,7 +120,7 @@ public class Emiya extends BaseServant {
     public static final String UBW_SUMMON_SWORDS = BUILDER.add("ubw_summon_swords", AnimationsBuilder.definition(2.2)
             .marker("summon", 0.8));
 
-    private static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(2.52).infinite());
+    public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(2.52).infinite());
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
 
     public static final String IDLE_BREAK_1 = BUILDER.add("idle_break_1", AnimationsBuilder.definition(2.56));

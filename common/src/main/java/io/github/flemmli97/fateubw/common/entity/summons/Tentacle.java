@@ -110,7 +110,7 @@ public class Tentacle extends Entity implements AnimatedEntity, TraceableEntity 
                     AABB aabb = new AABB(-width * 0.5, -0.03, 0, width * 0.5, height + 0.003, len);
                     OrientedBoundingBox obb = new OrientedBoundingBox(aabb, -this.getYRot(), 0, this.position());
                     S2CAttackDebug.sendDebugPacket(obb, S2CAttackDebug.EnumAABBType.ATTACK, this);
-                    float damage = DatapackHandler.SERVANT_PROPS.get(FateEntities.GILLES.get())
+                    float damage = DatapackHandler.SERVANT_PROPS.get(FateEntities.GILLES_CASTER.get())
                             .getConfig(ServantExtraData.TENTACLE_DAMAGE);
                     Predicate<LivingEntity> pred = this.getOwner() instanceof BaseServant servant ? servant.targetPred : e -> true;
                     this.level().getEntitiesOfClass(LivingEntity.class, obb.getEncompassingBox(),

@@ -80,7 +80,7 @@ public class FateEntities {
     public static final Map<ResourceLocation, AttributeHolderProperties.Builder> DEFAULT_ENTITY_PROPERTIES = new HashMap<>();
     public static final List<RegistryEntrySupplier<EntityType<?>, EntityType<?>>> SERVANTS = new ArrayList<>();
 
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Artoria>> ARTHUR = regServant("artoria_pendragon_saber", "Excalibur", EntityType.Builder.of(Artoria::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Artoria>> ARTORIA_SABER = regServant("artoria_pendragon_saber", "Excalibur", EntityType.Builder.of(Artoria::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x2b6496, 0xfddb8b,
             new ServantProperties.Builder(BuiltinServantClasses.SABER)
@@ -92,7 +92,7 @@ public class FateEntities {
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(80)
                     .withConfigData(ServantExtraData.BLOCK_CHANCE));
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Nero>> NERO = regServant("nero_claudius_saber", "Aestus Domus Aurea", EntityType.Builder.of(Nero::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Nero>> NERO_SABER = regServant("nero_claudius_saber", "Aestus Domus Aurea", EntityType.Builder.of(Nero::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0xea1b04, 0xf8ef97,
             new ServantProperties.Builder(BuiltinServantClasses.SABER)
@@ -100,11 +100,11 @@ public class FateEntities {
                     .putAttributes(Attributes.ARMOR, 17).putAttributes(Attributes.ARMOR_TOUGHNESS, 8)
                     .putAttributes(FateAttributes.PROJECTILE_BLOCK_CHANCE.asHolder(), 0.15f).putAttributes(FateAttributes.PROJECTILE_RESISTANCE.asHolder(), 12)
                     .putAttributes(FateAttributes.MAGIC_ATTACK.asHolder(), 10).putAttributes(FateAttributes.MAGIC_RESISTANCE.asHolder(), 8)
-                    .putAttributes(Attributes.MOVEMENT_SPEED, 0.34)
+                    .putAttributes(Attributes.MOVEMENT_SPEED, 0.28)
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(70));
 
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Cuchulainn>> CUCHULAINN = regServant("cu_chulainn_lancer", "Gae Bolg", EntityType.Builder.of(Cuchulainn::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Cuchulainn>> CU_CHULAINN_LANCER = regServant("cu_chulainn_lancer", "Gae Bolg", EntityType.Builder.of(Cuchulainn::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x0038ff, 0xb6c0c1,
             new ServantProperties.Builder(BuiltinServantClasses.LANCER)
@@ -115,7 +115,7 @@ public class FateEntities {
                     .putAttributes(Attributes.MOVEMENT_SPEED, 0.37)
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(50));
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Diarmuid>> DIARMUID = regServant("diarmuid_ua_duibhne_lancer", "Gae Dearg/Buidhe", EntityType.Builder.of(Diarmuid::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Diarmuid>> DIARMUID_LANCER = regServant("diarmuid_ua_duibhne_lancer", "Gae Dearg/Buidhe", EntityType.Builder.of(Diarmuid::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x2d5554, 0x302f34,
             new ServantProperties.Builder(BuiltinServantClasses.LANCER)
@@ -127,7 +127,7 @@ public class FateEntities {
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(60));
 
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Emiya>> EMIYA = regServant("emiya_archer", "Unlimited Blade Works", EntityType.Builder.of(Emiya::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Emiya>> EMIYA_ARCHER = regServant("emiya_archer", "Unlimited Blade Works", EntityType.Builder.of(Emiya::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x78121e, 0x1f1e1e,
             new ServantProperties.Builder(BuiltinServantClasses.ARCHER)
@@ -141,7 +141,7 @@ public class FateEntities {
                     .npCost(100)
                     .withConfigData(ServantExtraData.CALADBOLG_COOLDOWN)
                     .withConfigData(ServantExtraData.REALITY_MARBLE_DURATION));
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Gilgamesh>> GILGAMESH = regServant("gilgamesh_archer", "Gate of Babylon/EA", EntityType.Builder.of(Gilgamesh::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Gilgamesh>> GILGAMESH_ARCHER = regServant("gilgamesh_archer", "Gate of Babylon/EA", EntityType.Builder.of(Gilgamesh::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0xfff400, 0xffdb00,
             new ServantProperties.Builder(BuiltinServantClasses.ARCHER)
@@ -153,7 +153,7 @@ public class FateEntities {
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(80));
 
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Medea>> MEDEA = regServant("medea_caster", "Rule Breaker", EntityType.Builder.of(Medea::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Medea>> MEDEA_CASTER = regServant("medea_caster", "Rule Breaker", EntityType.Builder.of(Medea::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x6f086b, 0x4a8be5,
             new ServantProperties.Builder(BuiltinServantClasses.CASTER)
@@ -166,7 +166,7 @@ public class FateEntities {
                     .npCost(70)
                     .withConfigData(ServantExtraData.MAGIC_CIRCLE_DURATION)
                     .withConfigData(ServantExtraData.MAGIC_CIRCLE_RANGE));
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Gilles>> GILLES = regServant("gilles_de_rais_caster", "Prelati's Spellbook", EntityType.Builder.of(Gilles::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Gilles>> GILLES_CASTER = regServant("gilles_de_rais_caster", "Prelati's Spellbook", EntityType.Builder.of(Gilles::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x100460, 0x600453,
             new ServantProperties.Builder(BuiltinServantClasses.CASTER)
@@ -181,7 +181,7 @@ public class FateEntities {
                     .withConfigData(ServantExtraData.SUMMONED_MONSTER_MAX)
                     .withConfigData(ServantExtraData.TENTACLE_DAMAGE));
 
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Heracles>> HERACLES = regServant("heracles_berserker", "God Hand", EntityType.Builder.of(Heracles::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Heracles>> HERACLES_BERSERKER = regServant("heracles_berserker", "God Hand", EntityType.Builder.of(Heracles::new, MobCategory.MISC)
                     .sized(1.4f, 2.6f),
             0x3c1d06, 0x5e3c22,
             new ServantProperties.Builder(BuiltinServantClasses.BERSERKER)
@@ -193,7 +193,7 @@ public class FateEntities {
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 0.5).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(0)
                     .withConfigData(ServantExtraData.LIVES));
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Lancelot>> LANCELOT = regServant("lancelot_berserker", "Knight of Owner", EntityType.Builder.of(Lancelot::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Lancelot>> LANCELOT_BERSERKER = regServant("lancelot_berserker", "Knight of Owner", EntityType.Builder.of(Lancelot::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x071a33, 0x1d4f94,
             new ServantProperties.Builder(BuiltinServantClasses.BERSERKER)
@@ -206,7 +206,7 @@ public class FateEntities {
                     .npCost(0)
                     .withConfigData(ServantExtraData.PROJECTILE_REFLECT_CHANCE));
 
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Iskander>> ISKANDER = regServant("iskander_rider", "Gordius Bulls", EntityType.Builder.of(Iskander::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Iskander>> ISKANDER_RIDER = regServant("iskander_rider", "Gordius Bulls", EntityType.Builder.of(Iskander::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 14 / 16d, 0)).sized(0.7f, 2.2f),
             0x8f1b11, 0xefab5a,
             new ServantProperties.Builder(BuiltinServantClasses.RIDER)
@@ -223,7 +223,7 @@ public class FateEntities {
                     .withConfigData(ServantExtraData.MAX_NEARBY_ARMY)
                     .withConfigData(ServantExtraData.STRONG_HOPLITE_CHANCE)
                     .withConfigData(ServantExtraData.REALITY_MARBLE_DURATION));
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Medusa>> MEDUSA = regServant("medusa_rider", "Bellerophon", EntityType.Builder.of(Medusa::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Medusa>> MEDUSA_RIDER = regServant("medusa_rider", "Bellerophon", EntityType.Builder.of(Medusa::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x000000, 0xf234ea,
             new ServantProperties.Builder(BuiltinServantClasses.RIDER)
@@ -235,7 +235,7 @@ public class FateEntities {
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(70));
 
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Hassan>> HASSAN = regServant("hassan-i-sabbah_assassin", "Delusional Illusion", EntityType.Builder.of(Hassan::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Hassan>> HASSAN_ASSASSIN = regServant("hassan-i-sabbah_assassin", "Delusional Illusion", EntityType.Builder.of(Hassan::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x000000, 0x3a393a,
             new ServantProperties.Builder(BuiltinServantClasses.ASSASSIN)
@@ -247,7 +247,7 @@ public class FateEntities {
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(40)
                     .withConfigData(ServantExtraData.HASSAN_COPIES));
-    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Sasaki>> SASAKI = regServant("sasaki_kojiro_assassin", "Tsubame Gaeshi", EntityType.Builder.of(Sasaki::new, MobCategory.MISC)
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<Sasaki>> SASAKI_ASSASSIN = regServant("sasaki_kojiro_assassin", "Tsubame Gaeshi", EntityType.Builder.of(Sasaki::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
             0x4e04c3, 0xa77cec,
             new ServantProperties.Builder(BuiltinServantClasses.ASSASSIN)
@@ -370,26 +370,26 @@ public class FateEntities {
 
     public static Map<EntityType<? extends LivingEntity>, AttributeSupplier.Builder> registeredAttributes() {
         Map<EntityType<? extends LivingEntity>, AttributeSupplier.Builder> map = new HashMap<>();
-        map.put(FateEntities.ARTHUR.get(), BaseServant.createAttributes());
-        map.put(FateEntities.NERO.get(), BaseServant.createAttributes());
+        map.put(FateEntities.ARTORIA_SABER.get(), BaseServant.createAttributes());
+        map.put(FateEntities.NERO_SABER.get(), BaseServant.createAttributes());
 
-        map.put(FateEntities.CUCHULAINN.get(), BaseServant.createAttributes());
-        map.put(FateEntities.DIARMUID.get(), BaseServant.createAttributes());
+        map.put(FateEntities.CU_CHULAINN_LANCER.get(), BaseServant.createAttributes());
+        map.put(FateEntities.DIARMUID_LANCER.get(), BaseServant.createAttributes());
 
-        map.put(FateEntities.EMIYA.get(), BaseServant.createAttributes());
-        map.put(FateEntities.GILGAMESH.get(), BaseServant.createAttributes());
+        map.put(FateEntities.EMIYA_ARCHER.get(), BaseServant.createAttributes());
+        map.put(FateEntities.GILGAMESH_ARCHER.get(), BaseServant.createAttributes());
 
-        map.put(FateEntities.GILLES.get(), BaseServant.createAttributes());
-        map.put(FateEntities.MEDEA.get(), BaseServant.createAttributes());
+        map.put(FateEntities.GILLES_CASTER.get(), BaseServant.createAttributes());
+        map.put(FateEntities.MEDEA_CASTER.get(), BaseServant.createAttributes());
 
-        map.put(FateEntities.HERACLES.get(), BaseServant.createAttributes());
-        map.put(FateEntities.LANCELOT.get(), BaseServant.createAttributes());
+        map.put(FateEntities.HERACLES_BERSERKER.get(), BaseServant.createAttributes());
+        map.put(FateEntities.LANCELOT_BERSERKER.get(), BaseServant.createAttributes());
 
-        map.put(FateEntities.MEDUSA.get(), BaseServant.createAttributes());
-        map.put(FateEntities.ISKANDER.get(), BaseServant.createAttributes());
+        map.put(FateEntities.MEDUSA_RIDER.get(), BaseServant.createAttributes());
+        map.put(FateEntities.ISKANDER_RIDER.get(), BaseServant.createAttributes());
 
-        map.put(FateEntities.HASSAN.get(), BaseServant.createAttributes());
-        map.put(FateEntities.SASAKI.get(), BaseServant.createAttributes());
+        map.put(FateEntities.HASSAN_ASSASSIN.get(), BaseServant.createAttributes());
+        map.put(FateEntities.SASAKI_ASSASSIN.get(), BaseServant.createAttributes());
 
         map.put(FateEntities.LESSER_MONSTER.get(), BaseServant.createAttributes());
         map.put(FateEntities.GORDIUS_WHEEL.get(), BaseServant.createAttributes().add(Attributes.STEP_HEIGHT, 1.6));

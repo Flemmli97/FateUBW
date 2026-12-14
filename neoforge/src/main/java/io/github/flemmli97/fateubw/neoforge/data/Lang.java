@@ -76,7 +76,7 @@ public class Lang implements DataProvider {
             this.add(type.get(), this.simpleTranslation(type.getID()));
         }
 
-        this.add(FateEntities.HASSAN_COPY.get(), this.simpleTranslation(FateEntities.HASSAN.getID()));
+        this.add(FateEntities.HASSAN_COPY.get(), this.simpleTranslation(FateEntities.HASSAN_ASSASSIN.getID()));
         for (RegistryEntrySupplier<EntityType<?>, ?> reg : FateEntities.ENTITIES.getEntries()) {
             if (!this.data.containsKey(reg.get().getDescriptionId())) {
                 this.add(reg.get(), this.simpleTranslation(reg.getID()));

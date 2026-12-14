@@ -68,7 +68,7 @@ public class Medea extends BaseServant {
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
     public static final AnimationDefinitionContainer ANIMS = BUILDER.build();
 
-    public static final String CIRCLE_COMMAND = FateEntities.MEDEA.getID() + ".circle";
+    public static final String CIRCLE_COMMAND = FateEntities.MEDEA_CASTER.getID() + ".circle";
 
     private final AnimationHandler<Medea> animationHandler = new AnimationHandler<>(this, ANIMS).withChangeListener(anim -> {
         if (!this.level().isClientSide()) {

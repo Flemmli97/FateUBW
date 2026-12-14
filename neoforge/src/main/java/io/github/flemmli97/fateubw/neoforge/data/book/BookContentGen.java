@@ -110,7 +110,7 @@ public class BookContentGen extends ContentSetProvider {
                 .page(HeaderedTextBuilder.of(this.get("fateubw.book.entry.loot.attribute"), this.get("fateubw.book.entry.loot.attribute.1")))
                 .build("entry_attribute", output, "category_loot");
         EntryBuilder.of(this.get("fateubw.book.entry.loot.servant"))
-                .icon(new ItemStack(SpawnEgg.fromType(FateEntities.ARTHUR.get()).orElseThrow()))
+                .icon(new ItemStack(SpawnEgg.fromType(FateEntities.ARTORIA_SABER.get()).orElseThrow()))
                 .page(HeaderedTextBuilder.of(this.get("fateubw.book.entry.loot.servant"), this.get("fateubw.book.entry.loot.servant.1")))
                 .build("entry_loot_servant", output, "category_loot");
         EntryBuilder.of(this.get("fateubw.book.entry.loot.commands"))

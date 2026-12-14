@@ -47,7 +47,7 @@ public class LesserMonster extends SummonedEntity {
 
     public LesserMonster(EntityType<? extends LesserMonster> type, Level level) {
         super(type, level);
-        this.maxLivingTicks = DatapackHandler.SERVANT_PROPS.get(FateEntities.GILLES.get())
+        this.maxLivingTicks = DatapackHandler.SERVANT_PROPS.get(FateEntities.GILLES_CASTER.get())
                 .getConfig(ServantExtraData.SUMMONED_MONSTER_DURATION);
     }
 

@@ -62,20 +62,20 @@ public class Loottables extends LootTableProvider {
         }
 
         private void init() {
-            this.registerLootTable(FateEntities.ARTHUR.get(), this.getDefault(FateItems.EXCALIBUR.get()));
-            this.registerLootTable(FateEntities.CUCHULAINN.get(), this.getDefault(FateItems.GAEBOLG.get()));
-            this.registerLootTable(FateEntities.DIARMUID.get(), this.getDefault(FateItems.GAEBUIDHE.get(), FateItems.GAEDEARG.get()));
-            this.registerLootTable(FateEntities.EMIYA.get(), this.getDefault(FateItems.EMIYAS_BOW.get(), FateItems.KANSHOU.get(), FateItems.BAKUYA.get()));
-            this.registerLootTable(FateEntities.GILGAMESH.get(), this.getDefault(FateItems.ENUMAELISH.get()));
-            this.registerLootTable(FateEntities.MEDEA.get(), this.getDefault(FateItems.STAFF.get(), FateItems.RULE_BREAKER.get()));
-            this.registerLootTable(FateEntities.GILLES.get(), this.getDefault(FateItems.GRIMOIRE.get()));
-            this.registerLootTable(FateEntities.HERACLES.get(), this.getDefault(FateItems.HERACLES_AXE.get()));
-            this.registerLootTable(FateEntities.LANCELOT.get(), this.getDefault(FateItems.ARONDIGHT.get()));
-            this.registerLootTable(FateEntities.ISKANDER.get(), this.getDefault(FateItems.KUPRIOTS.get()));
-            this.registerLootTable(FateEntities.MEDUSA.get(), this.getDefault(FateItems.MEDUSA_DAGGER.get()));
-            this.registerLootTable(FateEntities.HASSAN.get(), this.getDefault(FateItems.ASSASSIN_DAGGER.get()));
-            this.registerLootTable(FateEntities.SASAKI.get(), this.getDefault(FateItems.MONOHOSHI_ZAO.get()));
-            this.registerLootTable(FateEntities.NERO.get(), this.getDefault(FateItems.AESTUS_ESTUS.get()));
+            this.registerLootTable(FateEntities.ARTORIA_SABER.get(), this.getDefault(FateItems.EXCALIBUR.get()));
+            this.registerLootTable(FateEntities.CU_CHULAINN_LANCER.get(), this.getDefault(FateItems.GAEBOLG.get()));
+            this.registerLootTable(FateEntities.DIARMUID_LANCER.get(), this.getDefault(FateItems.GAEBUIDHE.get(), FateItems.GAEDEARG.get()));
+            this.registerLootTable(FateEntities.EMIYA_ARCHER.get(), this.getDefault(FateItems.EMIYAS_BOW.get(), FateItems.KANSHOU.get(), FateItems.BAKUYA.get()));
+            this.registerLootTable(FateEntities.GILGAMESH_ARCHER.get(), this.getDefault(FateItems.ENUMAELISH.get()));
+            this.registerLootTable(FateEntities.MEDEA_CASTER.get(), this.getDefault(FateItems.STAFF.get(), FateItems.RULE_BREAKER.get()));
+            this.registerLootTable(FateEntities.GILLES_CASTER.get(), this.getDefault(FateItems.GRIMOIRE.get()));
+            this.registerLootTable(FateEntities.HERACLES_BERSERKER.get(), this.getDefault(FateItems.HERACLES_AXE.get()));
+            this.registerLootTable(FateEntities.LANCELOT_BERSERKER.get(), this.getDefault(FateItems.ARONDIGHT.get()));
+            this.registerLootTable(FateEntities.ISKANDER_RIDER.get(), this.getDefault(FateItems.KUPRIOTS.get()));
+            this.registerLootTable(FateEntities.MEDUSA_RIDER.get(), this.getDefault(FateItems.MEDUSA_DAGGER.get()));
+            this.registerLootTable(FateEntities.HASSAN_ASSASSIN.get(), this.getDefault(FateItems.ASSASSIN_DAGGER.get()));
+            this.registerLootTable(FateEntities.SASAKI_ASSASSIN.get(), this.getDefault(FateItems.MONOHOSHI_ZAO.get()));
+            this.registerLootTable(FateEntities.NERO_SABER.get(), this.getDefault(FateItems.AESTUS_ESTUS.get()));
         }
 
         private LootTable.Builder getDefault(ItemLike... items) {

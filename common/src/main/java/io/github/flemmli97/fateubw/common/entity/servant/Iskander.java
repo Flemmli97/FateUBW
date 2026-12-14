@@ -107,7 +107,7 @@ public class Iskander extends BaseServant {
 
     public static final String IONIOI_HETAIROI = BUILDER.add("ionioi_hetairoi", AnimationsBuilder.definition(7)
             .marker("start", 0.28).marker("cast", 3.88).marker("teleport", 6));
-    private static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(3.68).infinite());
+    public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(3.68).infinite());
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
 
     public static final String IDLE_BREAK_1 = BUILDER.add("idle_break_1", AnimationsBuilder.definition(1.8));

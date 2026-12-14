@@ -12,10 +12,10 @@ import net.minecraft.resources.ResourceLocation;
 
 public class RenderHassanCopy extends MobRenderer<HassanClone, ServantModel<HassanClone>> {
 
-    public static final ResourceLocation TEXTURES = ClientRegister.servantTexture(FateEntities.HASSAN);
+    public static final ResourceLocation TEXTURES = ClientRegister.servantTexture(FateEntities.HASSAN_ASSASSIN);
 
     public RenderHassanCopy(EntityRendererProvider.Context ctx) {
-        super(ctx, new ServantModel<>(ClientRegister.servantLocation(FateEntities.HASSAN)), 0.5F);
+        super(ctx, new ServantModel<>(ClientRegister.servantLocation(FateEntities.HASSAN_ASSASSIN)), 0.5F);
         this.addLayer(new ServantItemRender<>(this, ctx.getItemInHandRenderer()));
         this.addLayer(new CustomHeadLayer<>(this, ctx.getModelSet(), ctx.getItemInHandRenderer()));
     }

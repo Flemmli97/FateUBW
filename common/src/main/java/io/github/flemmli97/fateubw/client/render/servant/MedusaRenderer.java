@@ -13,10 +13,10 @@ import net.minecraft.resources.ResourceLocation;
 
 public class MedusaRenderer<T extends BaseServant> extends ServantRenderer<T, ServantModel<T>> {
 
-    public static final ResourceLocation OPEN_EYES = Fate.modRes("textures/entity/servant/" + FateEntities.MEDUSA.getID().getPath() + "_open.png");
+    public static final ResourceLocation OPEN_EYES = Fate.modRes("textures/entity/servant/" + FateEntities.MEDUSA_RIDER.getID().getPath() + "_open.png");
 
     public MedusaRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new ServantModel<>(ClientRegister.servantLocation(FateEntities.MEDUSA)), ClientRegister.servantTexture(FateEntities.MEDUSA), 0.5f);
+        super(ctx, new ServantModel<>(ClientRegister.servantLocation(FateEntities.MEDUSA_RIDER)), ClientRegister.servantTexture(FateEntities.MEDUSA_RIDER), 0.5f);
     }
 
     @Override

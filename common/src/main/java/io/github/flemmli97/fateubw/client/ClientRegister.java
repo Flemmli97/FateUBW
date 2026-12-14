@@ -2,6 +2,7 @@ package io.github.flemmli97.fateubw.client;
 
 import io.github.flemmli97.fateubw.Fate;
 import io.github.flemmli97.fateubw.client.model.MedeaModel;
+import io.github.flemmli97.fateubw.client.model.NeroModel;
 import io.github.flemmli97.fateubw.client.model.ServantModel;
 import io.github.flemmli97.fateubw.client.particles.BlockParticle;
 import io.github.flemmli97.fateubw.client.particles.LightningParticle;
@@ -99,20 +100,21 @@ public class ClientRegister {
     }
 
     public static void registerRenderers(EntityRendererRegister consumer) {
-        registerServant(consumer, FateEntities.ARTHUR);
-        registerServant(consumer, FateEntities.CUCHULAINN);
-        registerServant(consumer, FateEntities.DIARMUID);
-        registerServant(consumer, FateEntities.EMIYA);
-        registerServant(consumer, FateEntities.GILGAMESH);
-        consumer.register(FateEntities.MEDEA.get(), manager -> new ServantRenderer<>(manager, new MedeaModel<>(), servantTexture(FateEntities.MEDEA), 0.5f));
-        registerServant(consumer, FateEntities.GILLES);
-        registerServant(consumer, FateEntities.HERACLES, 1);
-        registerServant(consumer, FateEntities.LANCELOT, 0.5f);
-        registerServant(consumer, FateEntities.ISKANDER, 0.5f);
-        consumer.register(FateEntities.MEDUSA.get(), MedusaRenderer::new);
-        registerServant(consumer, FateEntities.HASSAN);
-        registerServant(consumer, FateEntities.SASAKI);
-        registerServant(consumer, FateEntities.NERO);
+        registerServant(consumer, FateEntities.ARTORIA_SABER);
+        registerServant(consumer, FateEntities.CU_CHULAINN_LANCER);
+        registerServant(consumer, FateEntities.DIARMUID_LANCER);
+        registerServant(consumer, FateEntities.EMIYA_ARCHER);
+        registerServant(consumer, FateEntities.GILGAMESH_ARCHER);
+        consumer.register(FateEntities.MEDEA_CASTER.get(), manager -> new ServantRenderer<>(manager, new MedeaModel<>(), servantTexture(FateEntities.MEDEA_CASTER), 0.5f));
+        registerServant(consumer, FateEntities.GILLES_CASTER);
+        registerServant(consumer, FateEntities.HERACLES_BERSERKER, 1);
+        registerServant(consumer, FateEntities.LANCELOT_BERSERKER, 0.5f);
+        registerServant(consumer, FateEntities.ISKANDER_RIDER, 0.5f);
+        consumer.register(FateEntities.MEDUSA_RIDER.get(), MedusaRenderer::new);
+        registerServant(consumer, FateEntities.HASSAN_ASSASSIN);
+        registerServant(consumer, FateEntities.SASAKI_ASSASSIN);
+        registerServant(consumer, FateEntities.NERO_SABER);
+        consumer.register(FateEntities.NERO_SABER.get(), manager -> new ServantRenderer<>(manager, new NeroModel<>(), servantTexture(FateEntities.NERO_SABER), 0.5f));
 
         consumer.register(FateEntities.EXCALIBUR.get(), RenderExcalibur::new);
         consumer.register(FateEntities.GAEBOLG.get(), RenderGaeBolg::new);

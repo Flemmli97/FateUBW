@@ -6,6 +6,7 @@ import io.github.flemmli97.fateubw.client.model.ServantModel;
 import io.github.flemmli97.fateubw.client.render.layer.ItemTrailLayer;
 import io.github.flemmli97.fateubw.client.render.layer.ServantItemRender;
 import io.github.flemmli97.fateubw.client.render.layer.TrailPoseGetter;
+import io.github.flemmli97.fateubw.client.render.layer.TranslucentPartsRender;
 import io.github.flemmli97.fateubw.client.render.vertex.ClippingVertexConsumerWrapper;
 import io.github.flemmli97.fateubw.common.entity.BaseServant;
 import io.github.flemmli97.tenshilib.client.render.WrappedBufferSource;
@@ -32,6 +33,7 @@ public class ServantRenderer<T extends BaseServant, M extends ServantModel<T>> e
         this.addLayer(new ServantItemRender<>(this, ctx.getItemInHandRenderer()));
         this.addLayer(new CustomHeadLayer<>(this, ctx.getModelSet(), ctx.getItemInHandRenderer()));
         this.addLayer(new ItemTrailLayer<>(this));
+        this.addLayer(new TranslucentPartsRender<>(this, texture));
     }
 
     @Override

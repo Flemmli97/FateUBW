@@ -578,12 +578,12 @@ public class Lancelot extends BaseServant {
 
     @Override
     public String[] specialCommands() {
-        return new String[]{FateEntities.LANCELOT.getID() + ".drop"};
+        return new String[]{FateEntities.LANCELOT_BERSERKER.getID() + ".drop"};
     }
 
     @Override
     public void doSpecialCommand(ServerPlayer sender, String id) {
-        if (id.equals(FateEntities.LANCELOT.getID() + ".drop")) {
+        if (id.equals(FateEntities.LANCELOT_BERSERKER.getID() + ".drop")) {
             this.swapWithInventory(null);
             for (ItemStack stack : this.inventory) {
                 this.spawnAtLocation(stack);

@@ -24,7 +24,7 @@ public class CommonConfig {
     public static int servantMaxSpawnDelay = 6000;
     public static double classArtifactMultiplier = 2;
     public static double servantArtifactMultiplier = 2;
-    public static List<String> notifyBlacklist = Lists.newArrayList(FateEntities.HASSAN.getID().toString());
+    public static List<String> notifyBlacklist = Lists.newArrayList(FateEntities.HASSAN_ASSASSIN.getID().toString());
     public static boolean notificationWhitelist;
     public static boolean notifyAll = true;
 

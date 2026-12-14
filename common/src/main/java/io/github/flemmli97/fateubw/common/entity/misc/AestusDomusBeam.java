@@ -55,7 +55,7 @@ public class AestusDomusBeam extends Entity implements TraceableEntity {
             }
             if (this.target != null && this.livingTick > START_DELAY && this.livingTick < 21) {
                 if (this.livingTick % 4 == 1) {
-                    AABB hitBB = this.getBoundingBox().inflate(1.9, 8, 1.9);
+                    AABB hitBB = this.getBoundingBox().inflate(2.1, 8, 2.1);
                     if (hitBB.intersects(this.target.getBoundingBox())) {
                         if (Utils.runWithInvulTimer(this.getOwner(), this.target, t ->
                                 t.hurt(FateDamageTypes.indirect(FateDamageTypes.AESTUS_DOMUS, this, this.getOwner()),

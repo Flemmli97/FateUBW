@@ -117,9 +117,9 @@ public class Artoria extends BaseServant {
             .marker("start_attack", 0.44).marker("attack", 3.36)
             .marker("charge_start", 0.44).marker("charge_end", 3.12));
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
-    private static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(1.52).infinite());
+    public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(1.52).infinite());
 
-    private static final String STAND = BUILDER.add("stand", AnimationsBuilder.definition(0.6).infinite());
+    public static final String STAND = BUILDER.add("stand", AnimationsBuilder.definition(0.6).infinite());
     public static final AnimationDefinitionContainer ANIMS = BUILDER.build();
 
     public static final TypedResource<Vec3> BURST_DIRECTION = new TypedResource<>(Fate.modRes("burst_direction"));

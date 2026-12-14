@@ -5,6 +5,7 @@ import io.github.flemmli97.fateubw.common.entity.BaseServant;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.BehaviourUtils;
 import io.github.flemmli97.fateubw.common.entity.misc.AestusDomusBeam;
 import io.github.flemmli97.fateubw.common.entity.utils.ServantModelLike;
+import io.github.flemmli97.fateubw.common.network.S2CScreenShake;
 import io.github.flemmli97.fateubw.common.particles.StaticFacingParticleData;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailParticleData;
@@ -17,6 +18,7 @@ import io.github.flemmli97.fateubw.common.utils.Utils;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.AttackBehaviourBuilder;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.SelectableBehaviourBuilder;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.behaviour.SetWalkTargetAwayFromTarget;
+import io.github.flemmli97.tenshilib.common.entity.ai.brain.data.AnimationPlayHolder;
 import io.github.flemmli97.tenshilib.common.entity.animated.AnimationDefinitionContainer;
 import io.github.flemmli97.tenshilib.common.entity.animated.AnimationHandler;
 import io.github.flemmli97.tenshilib.common.entity.animated.AnimationState;
@@ -60,27 +62,40 @@ import java.util.Optional;
 
 public class Nero extends BaseServant {
 
+    private static final float ATTACK_MOVE_SPEED = 1.5f;
+
     public static final String SWING_2_START = "swing_2";
     public static final String SWING_2_END = "swing_2_end";
 
     public static final AnimationsBuilder BUILDER = new AnimationsBuilder();
-    public static final String HORIZONTAL_SLASHES = BUILDER.add("horizontal_slashes", AnimationsBuilder.definition(1.84)
-            .marker("attack", 0.8, 1.48).marker("step", 0.72, 1.36)
-            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.6)
-            .marker(EntityWeaponTrailProvider.TRAIL_END, 0.92)
-            .marker(SWING_2_START, 1.32)
-            .marker(SWING_2_END, 1.64));
-    public static final String VERTICAL_SLASHES = BUILDER.add("vertical_slashes", AnimationsBuilder.definition(1.96)
+    public static final String HORIZONTAL_SLASHES_1 = BUILDER.add("horizontal_slash_1", AnimationsBuilder.definition(1.04)
+            .marker("attack", 0.8).marker("step", 0.72)
+            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.56)
+            .marker(EntityWeaponTrailProvider.TRAIL_END, 0.84));
+    public static final String HORIZONTAL_SLASHES_2 = BUILDER.add("horizontal_slash_2", AnimationsBuilder.definition(1.12)
+            .marker("attack", 0.72).marker("step", 0.64)
+            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.48)
+            .marker(EntityWeaponTrailProvider.TRAIL_END, 0.76));
+    public static final String VERTICAL_SLASHES = BUILDER.add("vertical_slashes", AnimationsBuilder.definition(1.92)
             .marker("attack_1_start", 0.44).marker("attack_1_end", 0.76)
             .marker("attack_2_start", 1.32).marker("attack_2_end", 1.72)
-            .marker("attack_2_sound", 1.48)
+            .marker("attack_2_sound", 1.40)
             .marker("jump", 0.44)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.76)
             .marker(SWING_2_START, 1.32)
             .marker(SWING_2_END, 1.72));
-    public static final String STAB = BUILDER.add("stab", AnimationsBuilder.definition(1.08)
-            .marker("crit", 0.56));
+    public static final String VERTICAL_SLASHES_V2 = BUILDER.add("vertical_slashes_v2", AnimationsBuilder.definition(2.12)
+            .marker("attack_1_start", 0.44).marker("attack_1_end", 0.76)
+            .marker("attack_2_start", 1.32).marker("attack_2_end", 1.8)
+            .marker("attack_2_sound", 1.40)
+            .marker("jump", 0.44)
+            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4)
+            .marker(EntityWeaponTrailProvider.TRAIL_END, 0.76)
+            .marker(SWING_2_START, 1.32)
+            .marker(SWING_2_END, 1.72));
+    public static final String STAB = BUILDER.add("stab", AnimationsBuilder.definition(1.2)
+            .marker("attack_start", 0.4).marker("attack_end", 1));
     public static final String AESTUS_DOMUS_AUREA = BUILDER.add("aestus_domus_aurea", AnimationsBuilder.definition(6.2)
             .marker("glow", 1.2).marker("circle", 3.12)
             .marker("petal_stop", 3.8)
@@ -97,7 +112,13 @@ public class Nero extends BaseServant {
             .marker("charge_motion_end", 10.48)
             .marker("charge_attack_end", 10.6)
             .marker("charge_particle_end", 10.72));
+
+    public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(2).infinite());
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
+
+    public static final String IDLE_BREAK_1 = BUILDER.add("idle_break_1", AnimationsBuilder.definition(1.68)
+            .marker("scatter", 1.04));
+    public static final String IDLE_BREAK_2 = BUILDER.add("idle_break_2", AnimationsBuilder.definition(2.08));
     public static final AnimationDefinitionContainer ANIMS = BUILDER.build();
 
     public static final TypedResource<Vec3> CHARGE_DIRECTION = new TypedResource<>(Fate.modRes("charge_direction"));
@@ -148,12 +169,16 @@ public class Nero extends BaseServant {
     @Override
     public ExtendedBehaviour<? extends BaseServant> getCombatAI() {
         return AttackBehaviourBuilder.<BaseServant>create()
-                .start(HORIZONTAL_SLASHES).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
-                .prepare(new SetWalkTargetToAttackTarget<>()).prepareOptional(BehaviourUtils.timedMoveAttack())
+                .start(BehaviourUtils.of(AnimationPlayHolder.<BaseServant>builder(HORIZONTAL_SLASHES_1)
+                        .start(HORIZONTAL_SLASHES_2, 1, 0.4f, 1)
+                        .start(HORIZONTAL_SLASHES_2, 1, 0.4f, 3, owner -> owner.healthBelow(0.5f))
+                        .chain(STAB, 1, 0.4f)
+                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
+                .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(10)
                 .start(VERTICAL_SLASHES).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
-                .prepare(new SetWalkTargetToAttackTarget<BaseServant>().closeEnoughDist(BehaviourUtils.closeEnough(4))).prepareOptional(BehaviourUtils.timedMoveAttack())
-                .end(8)
+                .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(4))).prepareOptional(BehaviourUtils.timedMoveAttack())
+                .end(7)
                 .start(VERTICAL_SLASHES).play(BehaviourUtils.cooldownedPlay(false, 15, 30))
                 .condition(entity -> {
                     Entity target = BrainUtils.getTargetOfEntity(entity);
@@ -166,15 +191,40 @@ public class Nero extends BaseServant {
                     double dist = entity.distanceToSqr(target);
                     return dist > 25 && dist < 144;
                 })
-                .end(10)
+                .end(9)
+                .start(VERTICAL_SLASHES_V2).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
+                .condition(owner -> owner.healthBelow(0.5f))
+                .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(4))).prepareOptional(BehaviourUtils.timedMoveAttack())
+                .end(13)
+                .start(VERTICAL_SLASHES_V2).play(BehaviourUtils.cooldownedPlay(false, 15, 30))
+                .condition(entity -> {
+                    if (!entity.healthBelow(0.5f)) {
+                        return false;
+                    }
+                    Entity target = BrainUtils.getTargetOfEntity(entity);
+                    if (target == null)
+                        return false;
+                    double horDist = entity.distanceToSqr(target.getX(), entity.getY(), target.getZ());
+                    double maxDist = 12 + target.getBbWidth() * 0.5 + entity.getBbWidth();
+                    if (target.getY() - entity.getY() > 4 && horDist <= maxDist * maxDist)
+                        return true;
+                    double dist = entity.distanceToSqr(target);
+                    return dist > 25 && dist < 144;
+                })
+                .end(15)
                 .start(STAB).play(BehaviourUtils.cooldownedPlay(true, 13, 25))
-                .prepare(new SetWalkTargetToAttackTarget<>()).prepareOptional(BehaviourUtils.timedMoveAttack())
+                .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
+                .start(STAB).play(BehaviourUtils.cooldownedPlay(false, 10, 27))
+                .condition(BehaviourUtils.ifFurtherThan(5))
+                .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(18)))
+                .prepareOptional(BehaviourUtils.moveAttack())
+                .end(15)
                 .start(AESTUS_DOMUS_AUREA).play(BehaviourUtils.cooldownedPlay(false, 20, 35))
                 .condition(BaseServant::canUseNobelPhantasm)
                 .prepare(new SetWalkTargetToAttackTarget<BaseServant>()
                         .closeEnoughDist(BehaviourUtils.closeEnough(6))
-                        .speedMod((e, t) -> 1.2f)).prepareOptional(BehaviourUtils.moveAttack())
+                        .speedMod((e, t) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.moveAttack())
                 .end(35)
                 .build();
     }
@@ -185,6 +235,11 @@ public class Nero extends BaseServant {
                 .add(6, new SetWalkTargetToAttackTarget<>(), BehaviourUtils.moveTo())
                 .add(2, new SetWalkTargetAwayFromTarget<BaseServant>()
                         .radius(7), BehaviourUtils.moveTo()).build();
+    }
+
+    @Override
+    protected String[] idleAnimations() {
+        return new String[]{IDLE_BREAK_1, IDLE_BREAK_2};
     }
 
     @Override
@@ -221,7 +276,7 @@ public class Nero extends BaseServant {
 
     @Override
     protected Vec3 directionToLookAt() {
-        if (this.getAnimationHandler().isCurrent(AESTUS_DOMUS_AUREA, AESTUS_DOMUS_AUREA_FULL)) {
+        if (this.getAnimationHandler().isCurrent(AESTUS_DOMUS_AUREA, AESTUS_DOMUS_AUREA_FULL, STAB)) {
             return this.getDataContainer().get(CHARGE_DIRECTION);
         }
         return super.directionToLookAt();
@@ -318,7 +373,7 @@ public class Nero extends BaseServant {
                 }
             }
             this.fallDistance = 0;
-        } else if (anim.is(VERTICAL_SLASHES)) {
+        } else if (anim.is(VERTICAL_SLASHES) || anim.is(VERTICAL_SLASHES_V2)) {
             if (anim.isAt("jump")) {
                 LivingEntity target = this.getTarget();
                 Vec3 dir = Vec3.ZERO;
@@ -354,6 +409,9 @@ public class Nero extends BaseServant {
                     this.getLookControl().setLookAt(this.getTarget());
                 }
                 Vec3 delta = this.getDeltaMovement();
+                if (anim.is(VERTICAL_SLASHES_V2)) {
+                    delta = delta.scale(0.3);
+                }
                 this.setDeltaMovement(new Vec3(delta.x(), -1.2, delta.z()));
                 this.applyNoGravityMove(false);
             }
@@ -367,12 +425,52 @@ public class Nero extends BaseServant {
                 this.fallDistance = 0;
                 if (this.hitEntity == null)
                     this.hitEntity = new ArrayList<>();
+                boolean empty = this.hitEntity.isEmpty();
                 this.mobAttack(anim, this.getTarget(), e -> {
                     if (!this.hitEntity.contains(e)) {
                         this.hitEntity.add(e);
                         this.doHurtTarget(e);
                     }
                 });
+                if (empty && !this.hitEntity.isEmpty()) {
+                    S2CScreenShake.sendAround(this, 10, 8, 1);
+                }
+            }
+        } else if (anim.is(STAB)) {
+            if (anim.isAt("attack_start")) {
+                Vec3 dir = this.getTarget() != null ? this.getTarget().position().subtract(this.position()) : this.getViewVector(1);
+                dir = new Vec3(dir.x(), 0, dir.z());
+                this.setDeltaMovement(dir.normalize().scale(1.8).add(0, 0.15, 0));
+                this.playSound(FateSounds.SWOOSH_1.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.getDataContainer().set(CHARGE_DIRECTION, dir);
+            }
+            if (anim.isPast("attack_start") && !anim.isPast("attack_end")) {
+                if (this.hitEntity == null)
+                    this.hitEntity = new ArrayList<>();
+                boolean empty = this.hitEntity.isEmpty();
+                this.mobAttack(anim, this.getTarget(), e -> {
+                    if (!this.hitEntity.contains(e)) {
+                        this.hitEntity.add(e);
+                        this.doHurtTarget(e);
+                    }
+                });
+            }
+        } else if (anim.is(IDLE_BREAK_1)) {
+            if (anim.isAt("scatter")) {
+                float yRot = this.getViewYRot(1) - 90;
+                float xRot = -70;
+                for (int i = 0; i < 12; i++) {
+                    xRot -= 5;
+                    double x = this.getX();
+                    double y = this.getEyeY();
+                    double z = this.getZ();
+                    Vec3 dir = this.calculateViewVector(xRot, yRot).scale(0.15);
+                    AdvancedParticleContainer.make(FateParticles.ROSE_PETAL.get())
+                            .addData(new ScaleData(this.getRandom().nextFloat() * 0.05f + 0.1f))
+                            .addData(new MotionData(dir.x(), dir.y(), dir.z()))
+                            .addData(new ParticleMetaData(30 + this.getRandom().nextInt(15), false, 0.12f))
+                            .add(this.level(), x + dir.x() * 0.2, y + dir.y() * 0.2, z + dir.z() * 0.2);
+                }
             }
         } else {
             if (anim.isAt("step")) {
@@ -393,8 +491,12 @@ public class Nero extends BaseServant {
     @Override
     public float damageModifier(Entity target) {
         AnimationState anim = this.getAnimationHandler().getAnimation();
-        if (anim != null && anim.isAt("crit")) {
-            return 1.75f;
+        if (anim != null) {
+            if (anim.isAt("crit"))
+                return 1.75f;
+            if (anim.is(VERTICAL_SLASHES_V2) && anim.isPast("attack_2_start")) {
+                return 1.5f;
+            }
         }
         return super.damageModifier(target);
     }
@@ -425,7 +527,18 @@ public class Nero extends BaseServant {
             }
             return aabb;
         }
-        if (anim.is(HORIZONTAL_SLASHES)) {
+        if (anim.is(VERTICAL_SLASHES_V2)) {
+            height += 1.2 * this.getScale();
+            width += 1.3 * this.getScale();
+            length += 1.2 * this.getScale();
+            AABB aabb = new AABB(-width * 0.5, -0.53, 0, width * 0.5, height + 0.03, length);
+            if (anim.isPast("attack_2_start")) {
+                width = 5 * this.getScale();
+                aabb = new AABB(-width * 0.5, -0.53 - this.getDeltaMovement().y(), -width * 0.5, width * 0.5, this.getBbHeight() * 0.5, width * 0.5);
+            }
+            return aabb;
+        }
+        if (anim.is(HORIZONTAL_SLASHES_1, HORIZONTAL_SLASHES_2)) {
             width += 3.2 * this.getScale();
             length += 1.3 * this.getScale();
             height += 0.5 * this.getScale();
@@ -475,6 +588,11 @@ public class Nero extends BaseServant {
     @Override
     public boolean nobelPhantasmCheck() {
         return this.healthBelow(0.5f) && super.nobelPhantasmCheck();
+    }
+
+    @Override
+    public String getDeathAnimation() {
+        return DEATH;
     }
 
     @Override
