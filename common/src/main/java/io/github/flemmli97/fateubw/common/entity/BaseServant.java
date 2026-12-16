@@ -481,7 +481,7 @@ public abstract class BaseServant extends PathfinderMob implements AnimatedEntit
             }
         } else {
             this.blinkTick++;
-            if (this.blinkTick > 60 && this.getRandom().nextInt(75) == 0) {
+            if (!this.isDeadOrDying() && this.blinkTick > 60 && this.getRandom().nextInt(75) == 0) {
                 this.blinkTick = 0;
             }
         }
@@ -1167,6 +1167,10 @@ public abstract class BaseServant extends PathfinderMob implements AnimatedEntit
 
     public Vector4f summonColor() {
         return SUMMON_COLOR;
+    }
+
+    public String textureVariant() {
+        return null;
     }
 
     @Override

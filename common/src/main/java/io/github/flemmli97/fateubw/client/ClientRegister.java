@@ -41,7 +41,6 @@ import io.github.flemmli97.fateubw.client.render.misc.RenderStarfish;
 import io.github.flemmli97.fateubw.client.render.misc.RenderTentacle;
 import io.github.flemmli97.fateubw.client.render.misc.RenderThrownItem;
 import io.github.flemmli97.fateubw.client.render.misc.RenderWeaponProjectile;
-import io.github.flemmli97.fateubw.client.render.servant.MedusaRenderer;
 import io.github.flemmli97.fateubw.common.entity.BaseServant;
 import io.github.flemmli97.fateubw.common.registry.FateBlocks;
 import io.github.flemmli97.fateubw.common.registry.FateEntities;
@@ -110,7 +109,7 @@ public class ClientRegister {
         registerServant(consumer, FateEntities.HERACLES_BERSERKER, 1);
         registerServant(consumer, FateEntities.LANCELOT_BERSERKER, 0.5f);
         registerServant(consumer, FateEntities.ISKANDER_RIDER, 0.5f);
-        consumer.register(FateEntities.MEDUSA_RIDER.get(), MedusaRenderer::new);
+        registerServant(consumer, FateEntities.MEDUSA_RIDER, 0.5f);
         registerServant(consumer, FateEntities.HASSAN_ASSASSIN);
         registerServant(consumer, FateEntities.SASAKI_ASSASSIN);
         registerServant(consumer, FateEntities.NERO_SABER);

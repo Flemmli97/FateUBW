@@ -99,6 +99,8 @@ public class FateSounds {
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> SLASH_IMPACT = register("generic.slash_impact", "Slash impact");
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> SWOOSH_1 = register("generic.swoosh_1", "Swoosh");
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> SWOOSH_2 = register("generic.swoosh_2", "Swoosh");
+    public static final RegistryEntrySupplier<SoundEvent, SoundEvent> SWOOSH_LIGHT = register("generic.swoosh_light",
+            b -> b.defaultTranslation("Swoosh").variants(3));
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> TELEPORT = register("generic.teleport",
             b -> b.defaultTranslation("Entity teleports").sound(ResourceLocation.withDefaultNamespace("mob/endermen/portal")).sound(ResourceLocation.withDefaultNamespace("mob/endermen/portal2")));
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> ZAP = register("generic.zap", "Zap");
@@ -128,6 +130,7 @@ public class FateSounds {
         private static class Builder {
 
             private final List<ResourceLocation> locations = new ArrayList<>();
+            private int selfVariants = 1;
             private float pitch = 1, volume = 1;
             private String defaultTranslation;
 
@@ -143,6 +146,11 @@ public class FateSounds {
                         this.locations.add(ResourceLocation.fromNamespaceAndPath(location.getNamespace(), location.getPath() + (i + 1)));
                     }
                 }
+                return this;
+            }
+
+            public Builder variants(int variants) {
+                this.selfVariants = variants;
                 return this;
             }
 
@@ -162,8 +170,9 @@ public class FateSounds {
             }
 
             public SoundHolder build(ResourceLocation sound) {
-                if (this.locations.isEmpty())
-                    this.locations.add(sound);
+                if (this.locations.isEmpty()) {
+                    this.sound(sound, this.selfVariants);
+                }
                 return new SoundHolder(List.copyOf(this.locations), this.pitch, this.volume, this.defaultTranslation);
             }
         }

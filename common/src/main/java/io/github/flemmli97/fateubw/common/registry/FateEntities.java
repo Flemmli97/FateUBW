@@ -94,15 +94,15 @@ public class FateEntities {
                     .withConfigData(ServantExtraData.BLOCK_CHANCE));
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<Nero>> NERO_SABER = regServant("nero_claudius_saber", "Aestus Domus Aurea", EntityType.Builder.of(Nero::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
-            0xea1b04, 0xf8ef97,
+            0xc7220a, 0xf3c071,
             new ServantProperties.Builder(BuiltinServantClasses.SABER)
                     .putAttributes(Attributes.MAX_HEALTH, 475).putAttributes(Attributes.ATTACK_DAMAGE, 14)
-                    .putAttributes(Attributes.ARMOR, 17).putAttributes(Attributes.ARMOR_TOUGHNESS, 8)
+                    .putAttributes(Attributes.ARMOR, 16).putAttributes(Attributes.ARMOR_TOUGHNESS, 6)
                     .putAttributes(FateAttributes.PROJECTILE_BLOCK_CHANCE.asHolder(), 0.15f).putAttributes(FateAttributes.PROJECTILE_RESISTANCE.asHolder(), 12)
                     .putAttributes(FateAttributes.MAGIC_ATTACK.asHolder(), 10).putAttributes(FateAttributes.MAGIC_RESISTANCE.asHolder(), 8)
                     .putAttributes(Attributes.MOVEMENT_SPEED, 0.28)
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
-                    .npCost(70));
+                    .npCost(75));
 
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<Cuchulainn>> CU_CHULAINN_LANCER = regServant("cu_chulainn_lancer", "Gae Bolg", EntityType.Builder.of(Cuchulainn::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
@@ -123,9 +123,10 @@ public class FateEntities {
                     .putAttributes(Attributes.ARMOR, 16).putAttributes(Attributes.ARMOR_TOUGHNESS, 6)
                     .putAttributes(FateAttributes.PROJECTILE_BLOCK_CHANCE.asHolder(), 0.2f).putAttributes(FateAttributes.PROJECTILE_RESISTANCE.asHolder(), 18)
                     .putAttributes(FateAttributes.MAGIC_ATTACK.asHolder(), 10).putAttributes(FateAttributes.MAGIC_RESISTANCE.asHolder(), 9)
-                    .putAttributes(Attributes.MOVEMENT_SPEED, 0.37)
+                    .putAttributes(Attributes.MOVEMENT_SPEED, 0.26)
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
-                    .npCost(60));
+                    .withConfigData(ServantExtraData.DIARMUID_UNSEALED_DURATION)
+                    .npCost(65));
 
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<Emiya>> EMIYA_ARCHER = regServant("emiya_archer", "Unlimited Blade Works", EntityType.Builder.of(Emiya::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),

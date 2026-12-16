@@ -29,6 +29,6 @@ public record ServantClass(Map<ResourceLocation, Double> damageBonus) {
     }
 
     public double damageBonusAgainst(ServantLike<?> target) {
-        return this.damageBonus().getOrDefault(target.props().servantClass(), 0d);
+        return this.damageBonus().getOrDefault(target.props().servantClass(), 1d);
     }
 }

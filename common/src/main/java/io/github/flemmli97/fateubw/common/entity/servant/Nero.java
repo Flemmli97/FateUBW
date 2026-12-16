@@ -9,6 +9,7 @@ import io.github.flemmli97.fateubw.common.network.S2CScreenShake;
 import io.github.flemmli97.fateubw.common.particles.StaticFacingParticleData;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailParticleData;
+import io.github.flemmli97.fateubw.common.particles.trail.provider.ParticlePositionProvider;
 import io.github.flemmli97.fateubw.common.particles.trail.provider.entity.EntityWeaponTrailProvider;
 import io.github.flemmli97.fateubw.common.registry.FateItems;
 import io.github.flemmli97.fateubw.common.registry.FateParticles;
@@ -118,7 +119,7 @@ public class Nero extends BaseServant {
 
     public static final String IDLE_BREAK_1 = BUILDER.add("idle_break_1", AnimationsBuilder.definition(1.68)
             .marker("scatter", 1.04));
-    public static final String IDLE_BREAK_2 = BUILDER.add("idle_break_2", AnimationsBuilder.definition(2.08));
+    public static final String IDLE_BREAK_2 = BUILDER.add("idle_break_2", AnimationsBuilder.definition(1.8));
     public static final AnimationDefinitionContainer ANIMS = BUILDER.build();
 
     public static final TypedResource<Vec3> CHARGE_DIRECTION = new TypedResource<>(Fate.modRes("charge_direction"));
@@ -175,7 +176,7 @@ public class Nero extends BaseServant {
                         .chain(STAB, 1, 0.4f)
                         .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
                 .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
-                .end(10)
+                .end(13)
                 .start(VERTICAL_SLASHES).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
                 .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(4))).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
@@ -191,11 +192,11 @@ public class Nero extends BaseServant {
                     double dist = entity.distanceToSqr(target);
                     return dist > 25 && dist < 144;
                 })
-                .end(9)
+                .end(8)
                 .start(VERTICAL_SLASHES_V2).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
                 .condition(owner -> owner.healthBelow(0.5f))
                 .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(4))).prepareOptional(BehaviourUtils.timedMoveAttack())
-                .end(13)
+                .end(11)
                 .start(VERTICAL_SLASHES_V2).play(BehaviourUtils.cooldownedPlay(false, 15, 30))
                 .condition(entity -> {
                     if (!entity.healthBelow(0.5f)) {
@@ -211,10 +212,10 @@ public class Nero extends BaseServant {
                     double dist = entity.distanceToSqr(target);
                     return dist > 25 && dist < 144;
                 })
-                .end(15)
+                .end(12)
                 .start(STAB).play(BehaviourUtils.cooldownedPlay(true, 13, 25))
                 .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
-                .end(7)
+                .end(3)
                 .start(STAB).play(BehaviourUtils.cooldownedPlay(false, 10, 27))
                 .condition(BehaviourUtils.ifFurtherThan(5))
                 .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(18)))
@@ -232,8 +233,9 @@ public class Nero extends BaseServant {
     @Override
     public ExtendedBehaviour<? extends BaseServant> getCooldownAI() {
         return SelectableBehaviourBuilder.<BaseServant>builder()
-                .add(6, new SetWalkTargetToAttackTarget<>(), BehaviourUtils.moveTo())
+                .add(6, new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED), BehaviourUtils.moveTo())
                 .add(2, new SetWalkTargetAwayFromTarget<BaseServant>()
+                        .speedMod((owner, target) -> ATTACK_MOVE_SPEED)
                         .radius(7), BehaviourUtils.moveTo()).build();
     }
 
@@ -257,6 +259,33 @@ public class Nero extends BaseServant {
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
+                }
+                if (anim.is(STAB) && anim.isPast("attack_start") && !anim.isPast("attack_end")) {
+                    Vec3 base = Vec3.directionFromRotation(0, this.yBodyRot).yRot(90 * Mth.DEG_TO_RAD).normalize();
+                    Vec3 dir = this.directionToLookAt();
+                    if (dir == null) {
+                        dir = this.getDeltaMovement().normalize();
+                    }
+                    dir = dir.scale(-0.25);
+                    for (int i = 0; i < 11; i++) {
+                        double sideScale = ((this.random.nextDouble() * 2) - 1) * this.getBbWidth();
+                        double upScale = (this.random.nextDouble() * 2) - 1;
+                        Vec3 pos = this.position().add(base.scale(sideScale)).add(new Vec3(0, 1, 0).scale(upScale));
+                        float r = (234 + this.getRandom().nextInt(10)) / 255F;
+                        float g = (89 + this.getRandom().nextInt(10)) / 255F;
+                        float b = (89 + this.getRandom().nextInt(10)) / 255F;
+                        float scale = (float) (0.01 + this.getRandom().nextDouble() * 0.01);
+                        AdvancedParticleContainer.make(new TrailParticleData(FateParticles.TRAIL.get(),
+                                        TrailInfo.builder(new ParticlePositionProvider.ParticlePositionData(8))
+                                                .setColor(r, g, b, 0.6f)
+                                                .setColor2(r, g, b, 0.6f)
+                                                .setWidth(scale)
+                                                .setWidth2(scale)
+                                                .build()))
+                                .addData(new MotionData(dir))
+                                .addData(new ParticleMetaData(4 + this.getRandom().nextInt(4), false, 0))
+                                .add(this.level(), pos.x(), pos.y(), pos.z());
+                    }
                 }
                 if (anim.is(STAB) && anim.isAt("crit")) {
                     Vec3 offset = new Vec3(0, this.getBbHeight() * 0.7, this.getBbWidth() + 1.4 * this.getScale())
@@ -582,6 +611,9 @@ public class Nero extends BaseServant {
 
     @Override
     protected boolean ignoreExternalMobInfluence() {
+        if (this.getAnimationHandler().isCurrent(STAB)) {
+            return this.getAnimationHandler().getAnimation().isPast("attack_start");
+        }
         return this.getAnimationHandler().isCurrent(AESTUS_DOMUS_AUREA, AESTUS_DOMUS_AUREA_FULL);
     }
 

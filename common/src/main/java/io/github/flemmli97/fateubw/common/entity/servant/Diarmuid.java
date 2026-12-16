@@ -1,9 +1,11 @@
 package io.github.flemmli97.fateubw.common.entity.servant;
 
 import io.github.flemmli97.fateubw.Fate;
+import io.github.flemmli97.fateubw.api.datapack.ServantExtraData;
 import io.github.flemmli97.fateubw.common.entity.BaseServant;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.BehaviourUtils;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.OneshotAnimationPlay;
+import io.github.flemmli97.fateubw.common.entity.utils.CooldownHolder;
 import io.github.flemmli97.fateubw.common.entity.utils.ServantModelLike;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailParticleData;
@@ -60,46 +62,77 @@ import net.tslat.smartbrainlib.util.BrainUtils;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Diarmuid extends BaseServant {
+
+    private static final float ATTACK_MOVE_SPEED = 1.8f;
 
     public static final String LEFT_TRAIL_END = "left_trail_end";
     public static final String RIGHT_TRAIL_START = "right_trail_start";
 
     public static final AnimationsBuilder BUILDER = new AnimationsBuilder();
-    public static final String DUAL_SPEAR_1 = BUILDER.add("dual_spear_1", AnimationsBuilder.definition(1.04)
-            .marker("attack_left", 0.56).marker("attack_right", 0.92).marker("step", 0.32, 0.68)
-            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4).marker(LEFT_TRAIL_END, 0.68)
-            .marker(RIGHT_TRAIL_START, 0.76).marker(EntityWeaponTrailProvider.TRAIL_END, 0.96));
+    public static final String DUAL_SPEAR_1 = BUILDER.add("dual_spear_1", AnimationsBuilder.definition(1.2)
+            .marker("attack_left", 0.52).marker("stab_right", 0.88).marker("step", 0.44)
+            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4).marker(LEFT_TRAIL_END, 0.56));
     public static final String DUAL_SPEAR_2 = BUILDER.add("dual_spear_2", AnimationsBuilder.definition(1)
-            .marker("attack_left", 0.48).marker("attack_right", 0.88).marker("step", 0.32)
+            .marker("attack_left", 0.4).marker("attack_right", 0.56).marker("step", 0.44)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4).marker(LEFT_TRAIL_END, 0.6)
-            .marker(RIGHT_TRAIL_START, 0.68).marker(EntityWeaponTrailProvider.TRAIL_END, 0.92));
+            .marker(RIGHT_TRAIL_START, 0.68).marker(EntityWeaponTrailProvider.TRAIL_END, 0.88));
     public static final String DUAL_SPEAR_3 = BUILDER.add("dual_spear_3", AnimationsBuilder.definition(0.8)
-            .marker("attack_left", 0.44).marker("attack_right", 0.68));
+            .marker("stab_left", 0.44).marker("stab_right", 0.68));
     public static final String DUAL_SPEAR_4 = BUILDER.add("dual_spear_4", AnimationsBuilder.definition(0.68)
             .marker("attack_left", 0.56).marker("attack_right", 0.56)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4).marker(LEFT_TRAIL_END, 0.6)
             .marker(RIGHT_TRAIL_START, 0.4).marker(EntityWeaponTrailProvider.TRAIL_END, 0.6));
-    public static final String BLINK = BUILDER.add("blink_teleport", AnimationsBuilder.definition(1.12)
-            .marker("teleport_start", 0.28).marker("teleport", 0.5).marker("teleport_end", 0.84));
+    public static final String DUAL_SPEAR_5 = BUILDER.add("dual_spear_5", AnimationsBuilder.definition(1.12)
+            .marker("attack_start", 0.68).marker("attack_end", 1)
+            .marker("attack_sound", 0.88)
+            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.68).marker(LEFT_TRAIL_END, 1.04)
+            .marker(RIGHT_TRAIL_START, 0.68).marker(EntityWeaponTrailProvider.TRAIL_END, 1.04)
+            .marker("jump", 0.32));
+    public static final String BLINK = BUILDER.add("blink_teleport", AnimationsBuilder.definition(1.24)
+            .marker("teleport_prepare", 0.28).marker("teleport", 0.56)
+            .marker("invisible_start", 0.44).marker("invisible_end", 0.88));
     public static final String BLINK_AWAY = BUILDER.add("blink_away", BLINK);
     public static final String UNSEAL = BUILDER.add("hogou_unseal", AnimationsBuilder.definition(5.04)
             .marker("unseal_1", 2.12).marker("unseal_2", 3.88)
             .marker("unsealed", 4.8));
+
+    public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(4.36)
+            .marker("dying", 0.96).infinite());
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
+
+    public static final String IDLE_BREAK_1 = BUILDER.add("idle_break_1", AnimationsBuilder.definition(3));
+    public static final String IDLE_BREAK_2 = BUILDER.add("idle_break_2", AnimationsBuilder.definition(2.52));
     public static final AnimationDefinitionContainer ANIMS = BUILDER.build();
 
     public static final TypedResource<Vec3> BLINK_TARGET = new TypedResource<>(Fate.modRes("blink_target"));
 
-    private final AnimationHandler<Diarmuid> animationHandler = new AnimationHandler<>(this, ANIMS);
+    private static final Vector3f SEALED_COLOR = new Vector3f(135 / 255f, 25 / 255f, 164 / 255f);
+    private static final Vector3f GAE_DEARG_COLOR = new Vector3f(186 / 255f, 138 / 255f, 16 / 255f);
+    private static final Vector3f GAE_BUIDHE_COLOR = new Vector3f(154 / 255f, 15 / 255f, 30 / 255f);
+
+    private final AnimationHandler<Diarmuid> animationHandler = new AnimationHandler<>(this, ANIMS).withChangeListener(anim -> {
+        if (!this.level().isClientSide()) {
+            if (anim == null) {
+                this.hitEntityLeft = null;
+                this.hitEntityRight = null;
+            }
+        }
+        return false;
+    });
     private final Vector4f summonColor = new Vector4f(50 / 255f, 63 / 255f, 64 / 255f, 0.7f);
 
-    private int unsealedDuration;
+    private final CooldownHolder unsealedDuration;
 
     private boolean leftHandAttackFlag, deargAttackFlag;
+    protected List<LivingEntity> hitEntityLeft, hitEntityRight;
 
     public Diarmuid(EntityType<? extends Diarmuid> entityType, Level level) {
         super(entityType, level);
+        this.unsealedDuration = this.createCooldown("unsealed", this.props().getConfig(ServantExtraData.DIARMUID_UNSEALED_DURATION)).persist();
     }
 
     @Override
@@ -138,30 +171,41 @@ public class Diarmuid extends BaseServant {
     public ExtendedBehaviour<? extends BaseServant> getCombatAI() {
         return AttackBehaviourBuilder.<Diarmuid>create()
                 .start(DUAL_SPEAR_1).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
-                .prepare(new SetWalkTargetToAttackTarget<>()).prepareOptional(BehaviourUtils.timedMoveAttack())
-                .end(5)
+                .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
+                .end(7)
                 .start(DUAL_SPEAR_2).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
-                .prepare(new SetWalkTargetToAttackTarget<>()).prepareOptional(BehaviourUtils.timedMoveAttack())
-                .end(5)
+                .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
+                .end(7)
                 .start(DUAL_SPEAR_3).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
-                .prepare(new SetWalkTargetToAttackTarget<>()).prepareOptional(BehaviourUtils.timedMoveAttack())
-                .end(5)
+                .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
+                .end(7)
                 .start(DUAL_SPEAR_4).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
-                .prepare(new SetWalkTargetToAttackTarget<>()).prepareOptional(BehaviourUtils.timedMoveAttack())
-                .end(5)
+                .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
+                .end(7)
+                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
+                .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)
+                        .closeEnoughDist(BehaviourUtils.closeEnough(12)))
+                .prepareOptional(BehaviourUtils.moveAttack())
+                .end(3)
+                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
+                .condition(BehaviourUtils.ifFurtherThan(5))
+                .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)
+                        .closeEnoughDist(BehaviourUtils.closeEnough(12)))
+                .prepareOptional(BehaviourUtils.moveAttack())
+                .end(13)
                 .start(UNSEAL).play(BehaviourUtils.cooldownedPlay(false, 16, 28))
-                .condition(entity -> entity.unsealedDuration < 0 && entity.canUseNobelPhantasm())
+                .condition(entity -> entity.unsealedDuration.offCooldown() && entity.canUseNobelPhantasm())
                 .prepare(new SetWalkTargetWithinDist<Diarmuid>()
-                        .min(8).max(14).speedMod((m, e) -> 1.25f)).prepareOptional(BehaviourUtils.moveAttack())
-                .end(30)
+                        .min(8).max(14).speedMod((m, e) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.moveAttack())
+                .end(35)
                 .build();
     }
 
     @Override
     public ExtendedBehaviour<? extends BaseServant> getCooldownAI() {
         return SelectableBehaviourBuilder.<BaseServant>builder()
-                .add(12, new SetWalkTargetToAttackTarget<>(), BehaviourUtils.moveTo())
-                .add(5, new SetWalkTargetAwayFromTarget<>(), BehaviourUtils.moveTo())
+                .add(12, new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED), BehaviourUtils.moveTo())
+                .add(6, new SetWalkTargetAwayFromTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED), BehaviourUtils.moveTo())
                 .add(8, BehaviourUtils.ifFurtherThan(7), new OneshotAnimationPlay<BaseServant>(BLINK)
                         .whenStarting(e -> BrainUtils.clearMemory(e, MemoryModuleType.ATTACK_COOLING_DOWN)))
                 .add(3, new OneshotAnimationPlay<BaseServant>(BLINK_AWAY)
@@ -169,11 +213,15 @@ public class Diarmuid extends BaseServant {
     }
 
     @Override
+    protected String[] idleAnimations() {
+        return new String[]{IDLE_BREAK_1, IDLE_BREAK_2};
+    }
+
+    @Override
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide) {
-            --this.unsealedDuration;
-            if (this.unsealedDuration == 0) {
+            if (this.unsealedDuration.cooldown() == 0) {
                 this.unsealWeapon(this.getMainHandItem(), false);
                 this.unsealWeapon(this.getOffhandItem(), false);
                 this.playSound(FateSounds.DIARMUID_SEAL.get(), 1.0F, 1.0F);
@@ -193,19 +241,21 @@ public class Diarmuid extends BaseServant {
                     }
                 }
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
+                    Vector3f color = !this.unsealedDuration.offCooldown() ? GAE_DEARG_COLOR : SEALED_COLOR;
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(new EntityWeaponTrailProvider.EntityTrailData(this.getId(), anim.getID(), true, 3, LEFT_TRAIL_END))
-                                            .setColor(186 / 255f, 138 / 255f, 16 / 255f, 0.6f)
-                                            .setColor2(186 / 255f, 138 / 255f, 16 / 255f, 0.2f)
+                                            .setColor(color.x(), color.y(), color.z(), 0.6f)
+                                            .setColor2(color.x(), color.y(), color.z(), 0.2f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }
                 if (anim.isAt(RIGHT_TRAIL_START)) {
+                    Vector3f color = !this.unsealedDuration.offCooldown() ? GAE_BUIDHE_COLOR : SEALED_COLOR;
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(154 / 255f, 15 / 255f, 30 / 255f, 0.6f)
-                                            .setColor2(154 / 255f, 15 / 255f, 30 / 255f, 0.2f)
+                                            .setColor(color.x(), color.y(), color.z(), 0.6f)
+                                            .setColor2(color.x(), color.y(), color.z(), 0.2f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
@@ -238,22 +288,15 @@ public class Diarmuid extends BaseServant {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.unsealedDuration = tag.getInt("UnsealedDuration");
-        if (this.unsealedDuration <= 0) {
+        if (this.unsealedDuration.offCooldown()) {
             this.unsealWeapon(this.getMainHandItem(), false);
             this.unsealWeapon(this.getOffhandItem(), false);
         }
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("UnsealedDuration", this.unsealedDuration);
-    }
-
-    @Override
     protected void regenMana() {
-        if (this.unsealedDuration > 0)
+        if (!this.unsealedDuration.offCooldown())
             return;
         super.regenMana();
     }
@@ -272,10 +315,59 @@ public class Diarmuid extends BaseServant {
                 this.unsealWeapon(this.getOffhandItem(), true);
             }
             if (anim.isAt("unsealed")) {
-                this.unsealedDuration = this.getRandom().nextInt(300) + 300;
+                this.unsealedDuration.use();
+            }
+        } else if (anim.is(DUAL_SPEAR_5)) {
+            if (anim.isAt("jump")) {
+                LivingEntity target = this.getTarget();
+                Vec3 dir = Vec3.ZERO;
+                if (target != null) {
+                    dir = target.position().subtract(this.position());
+                    dir = new Vec3(dir.x(), 0, dir.z());
+                    if (dir.lengthSqr() > 16 * 16)
+                        dir = dir.normalize().scale(8 * 0.24);
+                    else
+                        dir = dir.scale(0.18);
+                }
+                this.setDeltaMovement(dir.x(), 0.6, dir.z());
+                this.applyNoGravityMove(true);
+            }
+            if (anim.isAt(0.56)) {
+                Vec3 delta = this.getDeltaMovement();
+                this.setDeltaMovement(new Vec3(delta.x(), 0, delta.z()));
+                this.applyNoGravityMove(false);
+            }
+            if (anim.isAt(0.68)) {
+                Vec3 delta = this.getDeltaMovement().scale(0.9);
+                this.setDeltaMovement(new Vec3(delta.x(), -0.8, delta.z()));
+                this.applyNoGravityMove(false);
+            }
+            if (anim.isPast("attack_start") && !anim.isPast("attack_end")) {
+                this.fallDistance = 0;
+                if (this.hitEntityLeft == null || this.hitEntityRight == null) {
+                    this.hitEntityLeft = new ArrayList<>();
+                    this.hitEntityRight = new ArrayList<>();
+                }
+                this.leftHandAttackFlag = true;
+                this.mobAttack(anim, this.getTarget(), e -> {
+                    if (!this.hitEntityLeft.contains(e)) {
+                        this.hitEntityLeft.add(e);
+                        this.doHurtTarget(e);
+                    }
+                });
+                this.leftHandAttackFlag = false;
+                this.mobAttack(anim, this.getTarget(), e -> {
+                    if (!this.hitEntityRight.contains(e)) {
+                        this.hitEntityRight.add(e);
+                        this.doHurtTarget(e);
+                    }
+                });
+            }
+            if (anim.isAt("attack_sound")) {
+                this.playSound(FateSounds.SWOOSH_1.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.8F);
             }
         } else if (anim.is(BLINK, BLINK_AWAY)) {
-            if (anim.isAt("teleport_start")) {
+            if (anim.isAt("teleport_prepare")) {
                 Vec3 target = null;
                 if (this.getTarget() != null) {
                     if (anim.is(BLINK_AWAY)) {
@@ -312,18 +404,26 @@ public class Diarmuid extends BaseServant {
             }
         } else {
             if (anim.isAt("step")) {
-                Vec3 dir = Utils.fromRelativeVector(this, new Vec3(0, 0, 1)).scale(0.35);
+                Vec3 dir = Utils.fromRelativeVector(this, new Vec3(0, 0, 1)).scale(0.6);
                 this.setDeltaMovement(this.getDeltaMovement().add(dir));
             }
             super.handleAttack(anim);
-            if (anim.isAt("attack_left")) {
+            if (anim.isAt("attack_left") || anim.isAt("stab_left")) {
                 this.leftHandAttackFlag = true;
-                this.playSound(FateSounds.SWOOSH_1.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 0.6F);
+                if (anim.isAt("stab_left")) {
+                    this.playSound(FateSounds.SWOOSH_LIGHT.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1F);
+                } else {
+                    this.playSound(FateSounds.SWOOSH_1.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.8F);
+                }
                 this.mobAttack(anim, this.getTarget(), this::doHurtTarget);
                 this.leftHandAttackFlag = false;
             }
-            if (anim.isAt("attack_right")) {
-                this.playSound(FateSounds.SWOOSH_1.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 0.6F);
+            if (anim.isAt("attack_right") || anim.isAt("stab_right")) {
+                if (anim.isAt("stab_right")) {
+                    this.playSound(FateSounds.SWOOSH_LIGHT.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1F);
+                } else {
+                    this.playSound(FateSounds.SWOOSH_1.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.8F);
+                }
                 this.mobAttack(anim, this.getTarget(), this::doHurtTarget);
             }
         }
@@ -334,27 +434,48 @@ public class Diarmuid extends BaseServant {
         double height = this.getBbHeight();
         double width = this.getBbWidth();
         double length = 1 * this.getScale();
-        if (anim.is(DUAL_SPEAR_1, DUAL_SPEAR_2)) {
+        if (anim.is(DUAL_SPEAR_1)) {
             if (this.leftHandAttackFlag) {
                 width += 1.8 * this.getScale();
-                length += 1.1 * this.getScale();
+                length += 1.2 * this.getScale();
                 return new AABB(-width * 0.4, -0.03, 0, width * 0.6, height + 0.03, length);
             } else {
-                width += 1.8 * this.getScale();
-                length += 1.7 * this.getScale();
-                return new AABB(-width * 0.8, -0.03, 0, width * 0.2, height + 0.03, length);
+                width += 1.1 * this.getScale();
+                length += 2.6 * this.getScale();
+                return new AABB(-width * 0.7, -0.03, 0, width * 0.3, height + 0.03, length);
             }
         }
-        if (anim.is(DUAL_SPEAR_3, DUAL_SPEAR_4)) {
+        if (anim.is(DUAL_SPEAR_2)) {
+            if (this.leftHandAttackFlag) {
+                width += 1.8 * this.getScale();
+                length += 1.2 * this.getScale();
+                return new AABB(-width * 0.4, -0.03, 0, width * 0.6, height + 0.03, length);
+            } else {
+                width += 1.5 * this.getScale();
+                length += 1.9 * this.getScale();
+                return new AABB(-width * 0.7, -0.03, 0, width * 0.3, height + 0.03, length);
+            }
+        }
+        if (anim.is(DUAL_SPEAR_4, DUAL_SPEAR_5)) {
             if (this.leftHandAttackFlag) {
                 width += 0.8 * this.getScale();
                 length += 1.4 * this.getScale();
             } else {
                 width += 0.8 * this.getScale();
-                length += 1.9 * this.getScale();
+                length += 2 * this.getScale();
+            }
+            height += 1.7 * this.getScale();
+        }
+        if (anim.is(DUAL_SPEAR_3)) {
+            if (this.leftHandAttackFlag) {
+                width += 0.9 * this.getScale();
+                length += 1.7 * this.getScale();
+            } else {
+                width += 0.9 * this.getScale();
+                length += 2.4 * this.getScale();
             }
         }
-        return new AABB(-width * 0.5, -0.03, 0, width * 0.5, height + 0.03, length);
+        return new AABB(-width * 0.5, anim.is(DUAL_SPEAR_5) ? -0.5 : -0.03, 0, width * 0.5, height + 0.03, length);
     }
 
     @Override
@@ -366,7 +487,7 @@ public class Diarmuid extends BaseServant {
     public boolean mobHurtTarget(Entity entity) {
         boolean rightHandAttack = false;
         boolean leftHandAttack = false;
-        if (this.unsealedDuration > 0) {
+        if (!this.unsealedDuration.offCooldown()) {
             rightHandAttack = !this.leftHandAttackFlag;
             leftHandAttack = this.leftHandAttackFlag;
         }
@@ -396,7 +517,7 @@ public class Diarmuid extends BaseServant {
 
     @Override
     public float damageModifier(Entity target) {
-        if (this.unsealedDuration <= 0 && !this.leftHandAttackFlag) {
+        if (!this.unsealedDuration.offCooldown() && !this.leftHandAttackFlag) {
             return 0.85f;
         }
         return super.damageModifier(target);
@@ -404,7 +525,7 @@ public class Diarmuid extends BaseServant {
 
     @Override
     public void onEntityHit(Entity target, float damage) {
-        if (this.unsealedDuration <= 0 && !this.leftHandAttackFlag) {
+        if (!this.unsealedDuration.offCooldown() && !this.leftHandAttackFlag) {
             float partial = damage * 0.15f / 0.85f;
             Utils.runWithInvulTimer(this, target, e -> e.hurt(FateDamageTypes.direct(FateDamageTypes.GAE_DEARG, this), partial), 0);
         }
@@ -446,7 +567,7 @@ public class Diarmuid extends BaseServant {
     public boolean isInvisible() {
         if (this.getAnimationHandler().isCurrent(BLINK, BLINK_AWAY)) {
             AnimationState anim = this.getAnimationHandler().getAnimation();
-            return anim.isPast("teleport_start") && !anim.isPast("teleport_end");
+            return anim.isPast("invisible_start") && !anim.isPast("invisible_end");
         }
         return super.isInvisible();
     }
@@ -485,6 +606,11 @@ public class Diarmuid extends BaseServant {
     }
 
     @Override
+    public String getDeathAnimation() {
+        return DEATH;
+    }
+
+    @Override
     protected String getSummonAnimation() {
         return SUMMON;
     }
@@ -498,6 +624,15 @@ public class Diarmuid extends BaseServant {
     public WeaponTrail weaponTrailEdge(boolean left) {
         if (left)
             return new WeaponTrail(new Vector3f(0, 0, -0.6f), new Vector3f(0, 0, -1.6f));
-        return new WeaponTrail(new Vector3f(0, 0, -1.2f), new Vector3f(0, 0, -2.2f));
+        return new WeaponTrail(new Vector3f(0, 0, -1.2f), new Vector3f(0, 0, -2.4f));
+    }
+
+    @Override
+    public String textureVariant() {
+        AnimationState anim = this.getAnimationHandler().getAnimation();
+        if (anim != null && anim.is(DEATH) && anim.isPast("dying")) {
+            return "dying";
+        }
+        return super.textureVariant();
     }
 }

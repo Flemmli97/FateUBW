@@ -18,8 +18,12 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class ServantRenderer<T extends BaseServant, M extends ServantModel<T>> extends LivingEntityRenderer<T, ServantModel<T>> implements TrailPoseGetter {
 
+    private final Map<String, ResourceLocation> variants = new HashMap<>();
     private final ResourceLocation texture;
 
     /**
@@ -66,6 +70,10 @@ public class ServantRenderer<T extends BaseServant, M extends ServantModel<T>> e
 
     @Override
     public ResourceLocation getTextureLocation(T servant) {
+        String variant = servant.textureVariant();
+        if (variant != null) {
+            return this.variants.computeIfAbsent(variant, k -> this.texture.withPath(s -> s.replace(".png", "") + "_" + variant + ".png"));
+        }
         return this.texture;
     }
 

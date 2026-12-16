@@ -535,4 +535,13 @@ public class Medusa extends BaseServant implements OnProjectileHit {
     public WeaponTrail weaponTrailEdge(boolean left) {
         return new WeaponTrail(new Vector3f(0, 0, -0.5f), new Vector3f(0, 0, -1.1f));
     }
+
+    @Override
+    public String textureVariant() {
+        AnimationState anim = this.getAnimationHandler().getAnimation();
+        if (anim != null && anim.is(EYE) && anim.isPast("open") && !anim.isPast("close")) {
+            return "open";
+        }
+        return super.textureVariant();
+    }
 }

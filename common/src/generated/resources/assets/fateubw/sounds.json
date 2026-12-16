@@ -352,6 +352,14 @@
     ],
     "subtitle": "fateubw:generic.swoosh_2"
   },
+  "generic.swoosh_light": {
+    "sounds": [
+      "fateubw:generic/swoosh_light1",
+      "fateubw:generic/swoosh_light2",
+      "fateubw:generic/swoosh_light3"
+    ],
+    "subtitle": "fateubw:generic.swoosh_light"
+  },
   "generic.teleport": {
     "sounds": [
       "mob/endermen/portal",

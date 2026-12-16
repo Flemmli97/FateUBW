@@ -38,6 +38,10 @@ public class CooldownHolder {
         return this.cooldown <= 0;
     }
 
+    public int cooldown() {
+        return this.cooldown;
+    }
+
     public void tick() {
         if (this.entity.level().isClientSide)
             return;

@@ -98,8 +98,8 @@ public class Artoria extends BaseServant {
             .marker("attack", 0.88).marker("step", 0.8)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.6)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.96));
-    public static final String TWO_HAND_OVERHEAD = BUILDER.add("two_hand_overhead", AnimationsBuilder.definition(1)
-            .marker("critical", 0.84)
+    public static final String TWO_HAND_OVERHEAD = BUILDER.add("two_hand_overhead", AnimationsBuilder.definition(1.04)
+            .marker("critical", 0.84).marker("step_small", 0.72)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.72)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.88));
 
@@ -201,7 +201,7 @@ public class Artoria extends BaseServant {
                         .start(TWO_HAND_1_2, 1, 0.6f, 1)
                         .start(TWO_HAND_1_2, 1, 0.6f, 3, owner -> owner.healthBelow(0.5f))
                         .chain(TWO_HAND_1_3, 1, 0.6f)
-                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
+                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 25))
                 .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
 
@@ -209,7 +209,7 @@ public class Artoria extends BaseServant {
                         .start(TWO_HAND_2_2, 1, 0.6f, 1)
                         .start(TWO_HAND_2_2, 1, 0.6f, 3, owner -> owner.healthBelow(0.66f))
                         .chain(TWO_HAND_OVERHEAD, 1, 0.6f)
-                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 30))
+                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 25))
                 .prepare(new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
 
@@ -238,7 +238,7 @@ public class Artoria extends BaseServant {
     public ExtendedBehaviour<? extends BaseServant> getCooldownAI() {
         return SelectableBehaviourBuilder.<BaseServant>builder()
                 .add(6, new SetWalkTargetToAttackTarget<BaseServant>().speedMod((owner, target) -> ATTACK_MOVE_SPEED), BehaviourUtils.moveTo())
-                .add(2, new SetWalkTargetAwayFromTarget<BaseServant>()
+                .add(3, new SetWalkTargetAwayFromTarget<BaseServant>()
                         .radius(7).speedMod(ATTACK_MOVE_SPEED), BehaviourUtils.moveTo()).build();
     }
 
@@ -413,8 +413,8 @@ public class Artoria extends BaseServant {
             }
             super.handleAttack(anim);
         } else {
-            if (anim.isAt("step")) {
-                Vec3 dir = Utils.fromRelativeVector(this, new Vec3(0, 0, 1)).scale(0.35);
+            if (anim.isAt("step") || anim.isAt("step_small")) {
+                Vec3 dir = Utils.fromRelativeVector(this, new Vec3(0, 0, 1)).scale(anim.isAt("step_small") ? 0.3 : 0.5);
                 this.setDeltaMovement(this.getDeltaMovement().add(dir));
             }
             if (anim.isAt("critical")) {
@@ -434,8 +434,8 @@ public class Artoria extends BaseServant {
         Vec3 dir = this.calculateViewVector(0, this.getViewYRot(1));
         Vec3 side = this.calculateViewVector(0, this.getViewYRot(1) + 90);
         HashSet<BlockPos> visited = new HashSet<>();
-        for (int len = 0; len < 4; len++) {
-            for (int width = 0; width < 2; width++) {
+        for (int len = 0; len < 5; len++) {
+            for (int width = 0; width < 3; width++) {
                 Vec3 target = this.position().add(dir.scale(len)).add(side.scale(width));
                 BlockPos pos = BlockPos.containing(target);
                 if (visited.contains(pos))
@@ -455,8 +455,13 @@ public class Artoria extends BaseServant {
     @Override
     public float damageModifier(Entity target) {
         AnimationState anim = this.getAnimationHandler().getAnimation();
-        if (anim != null && anim.isAt("critical")) {
-            return anim.is(STRIKE_AIR) ? 1.25f : 1.5f;
+        if (anim != null) {
+            if (anim.isAt("critical")) {
+                return anim.is(STRIKE_AIR) ? 1.25f : 1.5f;
+            }
+            if (anim.is(INVISIBLE_BURST)) {
+                return 1.5f;
+            }
         }
         return anim != null && anim.is(STRIKE_AIR) ? 0.8f : super.damageModifier(target);
     }
@@ -488,9 +493,9 @@ public class Artoria extends BaseServant {
             return new AABB(-width * 0.4, -0.03, 0, width * 0.6, height + 0.03, length);
         }
         if (anim.is(TWO_HAND_OVERHEAD)) {
-            width += 0.5 * this.getScale();
+            width += 0.75 * this.getScale();
             height += 1.5 * this.getScale();
-            length += 2 * this.getScale();
+            length += 3 * this.getScale();
         }
         if (anim.is(STRIKE_AIR)) {
             width += 1 * this.getScale();
@@ -601,6 +606,9 @@ public class Artoria extends BaseServant {
 
     @Override
     public WeaponTrail weaponTrailEdge(boolean left) {
+        if (this.getAnimationHandler().isCurrent(TWO_HAND_OVERHEAD)) {
+            return new WeaponTrail(new Vector3f(0, 0, -0.7f), new Vector3f(0, 0, -3.1f));
+        }
         return new WeaponTrail(new Vector3f(0, 0, -0.7f), new Vector3f(0, 0, -2.1f));
     }
 }

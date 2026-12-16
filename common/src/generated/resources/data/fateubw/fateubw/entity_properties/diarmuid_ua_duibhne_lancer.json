@@ -10,9 +10,16 @@
     "minecraft:generic.armor_toughness": 6.0,
     "minecraft:generic.attack_damage": 10.0,
     "minecraft:generic.max_health": 480.0,
-    "minecraft:generic.movement_speed": 0.37
+    "minecraft:generic.movement_speed": 0.26
   },
   "class": "fateubw:lancer",
-  "noble_phantasm_cost": 60,
+  "configs": {
+    "fateubw:diarmuid_unsealed_duration": {
+      "type": "minecraft:uniform",
+      "max": 600.0,
+      "min": 300.0
+    }
+  },
+  "noble_phantasm_cost": 65,
   "weight": 1
 }
