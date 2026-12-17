@@ -476,7 +476,6 @@ public class Nero extends BaseServant {
             if (anim.isPast("attack_start") && !anim.isPast("attack_end")) {
                 if (this.hitEntity == null)
                     this.hitEntity = new ArrayList<>();
-                boolean empty = this.hitEntity.isEmpty();
                 this.mobAttack(anim, this.getTarget(), e -> {
                     if (!this.hitEntity.contains(e)) {
                         this.hitEntity.add(e);
@@ -496,8 +495,8 @@ public class Nero extends BaseServant {
                     Vec3 dir = this.calculateViewVector(xRot, yRot).scale(0.15);
                     AdvancedParticleContainer.make(FateParticles.ROSE_PETAL.get())
                             .addData(new ScaleData(this.getRandom().nextFloat() * 0.05f + 0.1f))
-                            .addData(new MotionData(dir.x(), dir.y(), dir.z()))
-                            .addData(new ParticleMetaData(30 + this.getRandom().nextInt(15), false, 0.12f))
+                            .addData(new MotionData(dir.x(), dir.y() * 1.5, dir.z()))
+                            .addData(new ParticleMetaData(20 + this.getRandom().nextInt(10), false, 0.33f))
                             .add(this.level(), x + dir.x() * 0.2, y + dir.y() * 0.2, z + dir.z() * 0.2);
                 }
             }

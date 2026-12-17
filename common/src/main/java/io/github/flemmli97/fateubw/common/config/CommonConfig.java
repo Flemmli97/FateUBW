@@ -55,7 +55,8 @@ public class CommonConfig {
     public static float gaeBolgDmg = 25;
     public static PotionEffectsConfig gaeBolgEffect = new PotionEffectsConfig(
             List.of(new PotionEffectsConfig.EffectInstance(MobEffects.WITHER, 600, 3),
-                    new PotionEffectsConfig.EffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 7))
+                    new PotionEffectsConfig.EffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 7),
+                    new PotionEffectsConfig.EffectInstance(MobEffects.WEAKNESS, 300, 2))
     );
     public static int petrificationDuration = 600;
     public static int ruleBreakerDuration = 2400;

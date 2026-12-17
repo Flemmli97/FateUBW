@@ -22,6 +22,7 @@ import io.github.flemmli97.tenshilib.common.entity.ai.brain.AttackBehaviourBuild
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.SelectableBehaviourBuilder;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.behaviour.SetWalkTargetAwayFromTarget;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.behaviour.SetWalkTargetWithinDist;
+import io.github.flemmli97.tenshilib.common.entity.ai.brain.data.AnimationPlayHolder;
 import io.github.flemmli97.tenshilib.common.entity.animated.AnimationDefinitionContainer;
 import io.github.flemmli97.tenshilib.common.entity.animated.AnimationHandler;
 import io.github.flemmli97.tenshilib.common.entity.animated.AnimationState;
@@ -170,24 +171,28 @@ public class Diarmuid extends BaseServant {
     @Override
     public ExtendedBehaviour<? extends BaseServant> getCombatAI() {
         return AttackBehaviourBuilder.<Diarmuid>create()
-                .start(DUAL_SPEAR_1).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
+                .start(BehaviourUtils.of(AnimationPlayHolder.<Diarmuid>builder(DUAL_SPEAR_1)
+                        .start(DUAL_SPEAR_5, 2, 0.32f, 1, owner -> owner.healthBelow(0.5f))
+                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
-                .start(DUAL_SPEAR_2).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
+                .start(DUAL_SPEAR_2).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
-                .start(DUAL_SPEAR_3).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
+                .start(DUAL_SPEAR_3).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
-                .start(DUAL_SPEAR_4).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
+                .start(BehaviourUtils.of(AnimationPlayHolder.<Diarmuid>builder(DUAL_SPEAR_4)
+                        .start(DUAL_SPEAR_3, 2, 0.32f, 1, owner -> owner.healthBelow(0.5f))
+                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 23)).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
-                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
+                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)
                         .closeEnoughDist(BehaviourUtils.closeEnough(12)))
                 .prepareOptional(BehaviourUtils.moveAttack())
                 .end(3)
-                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 12, 27))
+                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
                 .condition(BehaviourUtils.ifFurtherThan(5))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)
                         .closeEnoughDist(BehaviourUtils.closeEnough(12)))

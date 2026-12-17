@@ -106,18 +106,18 @@ public class FateEntities {
 
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<Cuchulainn>> CU_CHULAINN_LANCER = regServant("cu_chulainn_lancer", "Gae Bolg", EntityType.Builder.of(Cuchulainn::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
-            0x0038ff, 0xb6c0c1,
+            0x143877, 0xa2abad,
             new ServantProperties.Builder(BuiltinServantClasses.LANCER)
                     .putAttributes(Attributes.MAX_HEALTH, 470).putAttributes(Attributes.ATTACK_DAMAGE, 12)
                     .putAttributes(Attributes.ARMOR, 15).putAttributes(Attributes.ARMOR_TOUGHNESS, 7)
                     .putAttributes(FateAttributes.PROJECTILE_BLOCK_CHANCE.asHolder(), 0.2f).putAttributes(FateAttributes.PROJECTILE_RESISTANCE.asHolder(), 17)
                     .putAttributes(FateAttributes.MAGIC_ATTACK.asHolder(), 13).putAttributes(FateAttributes.MAGIC_RESISTANCE.asHolder(), 10)
-                    .putAttributes(Attributes.MOVEMENT_SPEED, 0.37)
+                    .putAttributes(Attributes.MOVEMENT_SPEED, 0.26)
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
                     .npCost(50));
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<Diarmuid>> DIARMUID_LANCER = regServant("diarmuid_ua_duibhne_lancer", "Gae Dearg/Buidhe", EntityType.Builder.of(Diarmuid::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
-            0x2d5554, 0x302f34,
+            0x22494b, 0x37383a,
             new ServantProperties.Builder(BuiltinServantClasses.LANCER)
                     .putAttributes(Attributes.MAX_HEALTH, 480).putAttributes(Attributes.ATTACK_DAMAGE, 10)
                     .putAttributes(Attributes.ARMOR, 16).putAttributes(Attributes.ARMOR_TOUGHNESS, 6)

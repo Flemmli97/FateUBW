@@ -10,7 +10,7 @@
     "minecraft:generic.armor_toughness": 7.0,
     "minecraft:generic.attack_damage": 12.0,
     "minecraft:generic.max_health": 470.0,
-    "minecraft:generic.movement_speed": 0.37
+    "minecraft:generic.movement_speed": 0.26
   },
   "class": "fateubw:lancer",
   "noble_phantasm_cost": 50,
