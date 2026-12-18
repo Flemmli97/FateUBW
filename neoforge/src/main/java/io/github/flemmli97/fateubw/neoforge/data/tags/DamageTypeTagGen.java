@@ -32,7 +32,7 @@ public class DamageTypeTagGen extends TagsProvider<DamageType> {
                 DamageTypeTags.BYPASSES_SHIELD, DamageTypeTags.NO_KNOCKBACK);
         this.tag(FateDamageTypes.ENUMA_ELISH, DamageTypeTags.BYPASSES_ARMOR, FateTags.DamageTypes.IS_MAGIC,
                 DamageTypeTags.BYPASSES_SHIELD, DamageTypeTags.NO_KNOCKBACK);
-        this.tag(FateDamageTypes.WEAPON_PROJECTILE, DamageTypeTags.IS_PROJECTILE);
+        this.tag(FateDamageTypes.WEAPON_PROJECTILE, DamageTypeTags.IS_PROJECTILE, DamageTypeTags.NO_KNOCKBACK);
         this.tag(FateDamageTypes.THROWN_ITEM, DamageTypeTags.IS_PROJECTILE);
         this.tag(FateDamageTypes.GAE_BOLG, DamageTypeTags.BYPASSES_ARMOR, DamageTypeTags.BYPASSES_SHIELD,
                 DamageTypeTags.BYPASSES_SHIELD, FateTags.DamageTypes.IS_MAGIC);

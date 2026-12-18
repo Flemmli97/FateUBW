@@ -78,11 +78,11 @@ public class Artoria extends BaseServant {
 
     public static final AnimationsBuilder BUILDER = new AnimationsBuilder();
     public static final String TWO_HAND_1_1 = BUILDER.add("two_hand_1_1", AnimationsBuilder.definition(1.08)
-            .marker("attack", 0.88).marker("step", 0.8)
+            .marker("attack", 0.84).marker("step", 0.8)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.6)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.96));
     public static final String TWO_HAND_1_2 = BUILDER.add("two_hand_1_2", AnimationsBuilder.definition(1.08)
-            .marker("attack", 0.88).marker("step", 0.8)
+            .marker("attack", 0.84).marker("step", 0.8)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.6)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.96));
     public static final String TWO_HAND_1_3 = BUILDER.add("two_hand_1_3", AnimationsBuilder.definition(1.84)
@@ -91,15 +91,15 @@ public class Artoria extends BaseServant {
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.6)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 1.64));
     public static final String TWO_HAND_2_1 = BUILDER.add("two_hand_2_1", AnimationsBuilder.definition(1.08)
-            .marker("attack", 0.88).marker("step", 0.8)
+            .marker("attack", 0.84).marker("step", 0.8)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.6)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.96));
     public static final String TWO_HAND_2_2 = BUILDER.add("two_hand_2_2", AnimationsBuilder.definition(1.08)
-            .marker("attack", 0.88).marker("step", 0.8)
+            .marker("attack", 0.84).marker("step", 0.8)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.6)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.96));
     public static final String TWO_HAND_OVERHEAD = BUILDER.add("two_hand_overhead", AnimationsBuilder.definition(1.04)
-            .marker("critical", 0.84).marker("step_small", 0.72)
+            .marker("critical", 0.8).marker("step_small", 0.72)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.72)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.88));
 

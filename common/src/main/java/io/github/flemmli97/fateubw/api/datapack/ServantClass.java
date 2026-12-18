@@ -20,10 +20,10 @@ public record ServantClass(Map<ResourceLocation, Double> damageBonus) {
     public static ServantClass from(Set<ResourceLocation> strong, Set<ResourceLocation> weak) {
         ImmutableMap.Builder<ResourceLocation, Double> damageBonus = ImmutableMap.builder();
         for (ResourceLocation res : strong) {
-            damageBonus.put(res, 1.25);
+            damageBonus.put(res, 1.1);
         }
         for (ResourceLocation res : weak) {
-            damageBonus.put(res, 0.75);
+            damageBonus.put(res, 0.9);
         }
         return new ServantClass(damageBonus.build());
     }

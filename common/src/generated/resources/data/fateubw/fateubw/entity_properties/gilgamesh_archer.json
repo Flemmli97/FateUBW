@@ -9,9 +9,9 @@
     "minecraft:generic.armor_toughness": 10.0,
     "minecraft:generic.attack_damage": 10.0,
     "minecraft:generic.max_health": 530.0,
-    "minecraft:generic.movement_speed": 0.33
+    "minecraft:generic.movement_speed": 0.25
   },
   "class": "fateubw:archer",
-  "noble_phantasm_cost": 80,
+  "noble_phantasm_cost": 100,
   "weight": 1
 }

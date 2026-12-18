@@ -67,13 +67,16 @@ public class ServantModel<T extends LivingEntity & AnimatedEntity & ServantModel
 
     private float limbSwing, limbSwingAmount;
 
-    public ServantModel(ResourceLocation location) {
-        this(location, location);
+    private final String[] hiddenParts;
+
+    public ServantModel(ResourceLocation location, String... hiddenParts) {
+        this(location, location, hiddenParts);
     }
 
-    public ServantModel(ResourceLocation modelLocation, ResourceLocation animationLocation) {
+    public ServantModel(ResourceLocation modelLocation, ResourceLocation animationLocation, String... hiddenParts) {
         super(RenderType::entityTranslucent, modelLocation, animationLocation);
         this.defaultAnimations = GeoAnimationManager.getInstance().getAnimation(DEFAULT_ANIMATION);
+        this.hiddenParts = hiddenParts;
     }
 
     @Override
@@ -94,6 +97,11 @@ public class ServantModel<T extends LivingEntity & AnimatedEntity & ServantModel
             PoseExtended bodyPose = this.body.getDefaultPose();
             PoseExtended attachmentPose = this.vehicleAttachment.getDefaultPose();
             this.bodyVehicleOffset = new Vector3f(attachmentPose.x - bodyPose.x, attachmentPose.y - bodyPose.y, attachmentPose.z - bodyPose.z);
+        }
+        if (this.hiddenParts != null) {
+            for (String hiddenPart : this.hiddenParts) {
+                model.getOptionalPart(hiddenPart).ifPresent(part -> part.updateDefaultPose(PoseExtended.ZERO));
+            }
         }
     }
 

@@ -103,7 +103,7 @@ public class ClientRegister {
         registerServant(consumer, FateEntities.CU_CHULAINN_LANCER);
         registerServant(consumer, FateEntities.DIARMUID_LANCER);
         registerServant(consumer, FateEntities.EMIYA_ARCHER);
-        registerServant(consumer, FateEntities.GILGAMESH_ARCHER);
+        registerServant(consumer, FateEntities.GILGAMESH_ARCHER, "Cup");
         consumer.register(FateEntities.MEDEA_CASTER.get(), manager -> new ServantRenderer<>(manager, new MedeaModel<>(), servantTexture(FateEntities.MEDEA_CASTER), 0.5f));
         registerServant(consumer, FateEntities.GILLES_CASTER);
         registerServant(consumer, FateEntities.HERACLES_BERSERKER, 1);
@@ -146,12 +146,12 @@ public class ClientRegister {
         consumer.register(FateEntities.GORDIUS_CHARIOT.get(), EmptyRender::new);
     }
 
-    private static <T extends BaseServant> void registerServant(EntityRendererRegister consumer, RegistryEntrySupplier<EntityType<?>, EntityType<T>> reg) {
-        registerServant(consumer, reg, 0.5f);
+    private static <T extends BaseServant> void registerServant(EntityRendererRegister consumer, RegistryEntrySupplier<EntityType<?>, EntityType<T>> reg, String... hiddenParts) {
+        registerServant(consumer, reg, 0.5f, hiddenParts);
     }
 
-    private static <T extends BaseServant> void registerServant(EntityRendererRegister consumer, RegistryEntrySupplier<EntityType<?>, EntityType<T>> reg, float shadow) {
-        consumer.register(reg.get(), manager -> new ServantRenderer<>(manager, new ServantModel<>(servantLocation(reg)), servantTexture(reg), shadow));
+    private static <T extends BaseServant> void registerServant(EntityRendererRegister consumer, RegistryEntrySupplier<EntityType<?>, EntityType<T>> reg, float shadow, String... hiddenParts) {
+        consumer.register(reg.get(), manager -> new ServantRenderer<>(manager, new ServantModel<>(servantLocation(reg), hiddenParts), servantTexture(reg), shadow));
     }
 
     public static <T extends Entity> ResourceLocation servantLocation(RegistryEntrySupplier<EntityType<?>, EntityType<T>> reg) {

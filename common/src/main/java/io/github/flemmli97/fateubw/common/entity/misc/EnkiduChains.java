@@ -44,8 +44,6 @@ import java.util.function.Supplier;
 
 public class EnkiduChains extends BaseProjectile implements SyncedMobDataHandler {
 
-    protected static final int CHAIN_DURATION = 100;
-
     protected static final EntityDataAccessor<Integer> SHOOT_TIME = SynchedEntityData.defineId(EnkiduChains.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> PREPARING = SynchedEntityData.defineId(EnkiduChains.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Integer> HOOKED_ENTITY = SynchedEntityData.defineId(EnkiduChains.class, EntityDataSerializers.INT);
@@ -108,7 +106,11 @@ public class EnkiduChains extends BaseProjectile implements SyncedMobDataHandler
 
     @Override
     public int livingTickMax() {
-        return 80 + (this.hookedEntity != null ? CHAIN_DURATION : 0);
+        return 80 + (this.hookedEntity != null ? this.chainHold() : 0);
+    }
+
+    protected int chainHold() {
+        return Math.max(300, (int) (60 + (this.hookedEntity instanceof LivingEntity hooked ? Mth.sqrt(hooked.getMaxHealth()) * 3 : 0)));
     }
 
     @Override
@@ -133,7 +135,7 @@ public class EnkiduChains extends BaseProjectile implements SyncedMobDataHandler
             }
             if (this.hookedEntity != null) {
                 this.hitTimer++;
-                if (!this.hookedEntity.isAlive() || this.hitTimer > CHAIN_DURATION) {
+                if (!this.hookedEntity.isAlive() || this.hitTimer > this.chainHold()) {
                     this.discard();
                 } else {
                     if (this.hookedEntity instanceof Player player) {

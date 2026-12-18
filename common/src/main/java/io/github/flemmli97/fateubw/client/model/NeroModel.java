@@ -6,7 +6,6 @@ import io.github.flemmli97.fateubw.client.ClientRegister;
 import io.github.flemmli97.fateubw.common.entity.servant.Nero;
 import io.github.flemmli97.fateubw.common.registry.FateEntities;
 import io.github.flemmli97.tenshilib.client.model.ModelPartsContainer;
-import io.github.flemmli97.tenshilib.client.model.PoseExtended;
 import net.minecraft.resources.ResourceLocation;
 
 public class NeroModel<T extends Nero> extends ServantModel<T> {
@@ -16,14 +15,13 @@ public class NeroModel<T extends Nero> extends ServantModel<T> {
     private ModelPartsContainer.ModelPartExtended dress;
 
     public NeroModel() {
-        super(LOCATION);
+        super(LOCATION, "Rose");
     }
 
     @Override
     protected void onModelReload(ModelPartsContainer model) {
         super.onModelReload(model);
         this.dress = model.getPart("TranslucentDress");
-        model.getOptionalPart("Rose").ifPresent(part -> part.updateDefaultPose(PoseExtended.ZERO));
     }
 
     @Override

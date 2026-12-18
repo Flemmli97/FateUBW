@@ -144,15 +144,15 @@ public class FateEntities {
                     .withConfigData(ServantExtraData.REALITY_MARBLE_DURATION));
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<Gilgamesh>> GILGAMESH_ARCHER = regServant("gilgamesh_archer", "Gate of Babylon/EA", EntityType.Builder.of(Gilgamesh::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
-            0xfff400, 0xffdb00,
+            0xf3d47c, 0x554c80,
             new ServantProperties.Builder(BuiltinServantClasses.ARCHER)
                     .putAttributes(Attributes.MAX_HEALTH, 530).putAttributes(Attributes.ATTACK_DAMAGE, 10)
                     .putAttributes(Attributes.ARMOR, 17).putAttributes(Attributes.ARMOR_TOUGHNESS, 10)
                     .putAttributes(FateAttributes.PROJECTILE_RESISTANCE.asHolder(), 14)
                     .putAttributes(FateAttributes.MAGIC_ATTACK.asHolder(), 10).putAttributes(FateAttributes.MAGIC_RESISTANCE.asHolder(), 15)
-                    .putAttributes(Attributes.MOVEMENT_SPEED, 0.33)
+                    .putAttributes(Attributes.MOVEMENT_SPEED, 0.25)
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
-                    .npCost(80));
+                    .npCost(100));
 
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<Medea>> MEDEA_CASTER = regServant("medea_caster", "Rule Breaker", EntityType.Builder.of(Medea::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),

@@ -261,7 +261,7 @@ public class Nero extends BaseServant {
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }
                 if (anim.is(STAB) && anim.isPast("attack_start") && !anim.isPast("attack_end")) {
-                    Vec3 base = Vec3.directionFromRotation(0, this.yBodyRot).yRot(90 * Mth.DEG_TO_RAD).normalize();
+                    Vec3 side = Vec3.directionFromRotation(0, this.getViewYRot(1) + 90);
                     Vec3 dir = this.directionToLookAt();
                     if (dir == null) {
                         dir = this.getDeltaMovement().normalize();
@@ -270,7 +270,7 @@ public class Nero extends BaseServant {
                     for (int i = 0; i < 11; i++) {
                         double sideScale = ((this.random.nextDouble() * 2) - 1) * this.getBbWidth();
                         double upScale = (this.random.nextDouble() * 2) - 1;
-                        Vec3 pos = this.position().add(base.scale(sideScale)).add(new Vec3(0, 1, 0).scale(upScale));
+                        Vec3 pos = this.position().add(side.scale(sideScale)).add(new Vec3(0, 1, 0).scale(upScale));
                         float r = (234 + this.getRandom().nextInt(10)) / 255F;
                         float g = (89 + this.getRandom().nextInt(10)) / 255F;
                         float b = (89 + this.getRandom().nextInt(10)) / 255F;

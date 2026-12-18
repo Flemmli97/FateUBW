@@ -225,14 +225,14 @@ public class WeaponProjectile extends BaseProjectile {
                     this.shootAtPosition(hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, SPEED, 3);
                 } else if (this.target != null) {
                     Vec3 target = this.target.apply(this).asVec(this.position());
-                    this.shootAtPosition(target.x(), target.y(), target.z(), SPEED, 3);
+                    this.shootAtPosition(target.x(), target.y(), target.z(), SPEED, 2);
                 } else if (this.getOwner() instanceof LivingEntity living) {
                     Vec3 dir = living.calculateViewVector(15, living.getViewYRot(1));
-                    this.shoot(dir.x(), dir.y(), dir.z(), SPEED, 3);
+                    this.shoot(dir.x(), dir.y(), dir.z(), SPEED, 2);
                 } else {
                     this.discard();
                 }
-                this.playSound(FateSounds.WEAPON_FIRE.get(), 0.8f, (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + 0.5f);
+                this.playSound(FateSounds.WEAPON_FIRE.get(), 0.8f, (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + 1.5f);
             }
         }
     }

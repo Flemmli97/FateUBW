@@ -3,22 +3,25 @@ package io.github.flemmli97.fateubw.common.entity.servant;
 import io.github.flemmli97.fateubw.common.entity.BaseServant;
 import io.github.flemmli97.fateubw.common.entity.HeldEquipmentHandler;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.BehaviourUtils;
+import io.github.flemmli97.fateubw.common.entity.ai.behaviour.OneshotAnimationPlay;
 import io.github.flemmli97.fateubw.common.entity.misc.EnkiduChains;
 import io.github.flemmli97.fateubw.common.entity.misc.EnumaElish;
 import io.github.flemmli97.fateubw.common.entity.misc.WeaponProjectile;
+import io.github.flemmli97.fateubw.common.entity.utils.CooldownHolder;
 import io.github.flemmli97.fateubw.common.entity.utils.OnProjectileHit;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailParticleData;
 import io.github.flemmli97.fateubw.common.particles.trail.provider.ParticlePositionProvider;
+import io.github.flemmli97.fateubw.common.particles.trail.provider.entity.EntityWeaponTrailProvider;
 import io.github.flemmli97.fateubw.common.registry.FateAttributes;
 import io.github.flemmli97.fateubw.common.registry.FateDataComponents;
 import io.github.flemmli97.fateubw.common.registry.FateItems;
 import io.github.flemmli97.fateubw.common.registry.FateParticles;
 import io.github.flemmli97.fateubw.common.registry.FateSounds;
+import io.github.flemmli97.tenshilib.common.entity.ai.MoveControllerPlus;
 import io.github.flemmli97.tenshilib.common.entity.ai.TargetPosition;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.AttackBehaviourBuilder;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.SelectableBehaviourBuilder;
-import io.github.flemmli97.tenshilib.common.entity.ai.brain.behaviour.LeapInDirection;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.behaviour.PlayAnimation;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.behaviour.SetWalkTargetAwayFromTarget;
 import io.github.flemmli97.tenshilib.common.entity.ai.brain.behaviour.SetWalkTargetWithinDist;
@@ -42,6 +45,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.tslat.smartbrainlib.api.core.behaviour.ExtendedBehaviour;
@@ -51,22 +55,41 @@ import net.tslat.smartbrainlib.api.core.behaviour.custom.path.SetWalkTargetToAtt
 import net.tslat.smartbrainlib.util.BrainUtils;
 import org.joml.Vector4f;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class Gilgamesh extends BaseServant implements OnProjectileHit {
+
+    private static final float ATTACK_MOVE_SPEED = 1.65f;
 
     public static final AnimationsBuilder BUILDER = new AnimationsBuilder();
     public static final String ONE_HAND_1 = BUILDER.add("one_hand_1", AnimationsBuilder.definition(0.68)
-            .marker("attack", 0.56));
+            .marker("attack", 0.52)
+            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4)
+            .marker(EntityWeaponTrailProvider.TRAIL_END, 0.6));
     public static final String ONE_HAND_2 = BUILDER.add("one_hand_2", AnimationsBuilder.definition(0.68)
-            .marker("attack", 0.56));
+            .marker("attack", 0.48)
+            .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4)
+            .marker(EntityWeaponTrailProvider.TRAIL_END, 0.6));
     public static final String STAB_1 = BUILDER.add("stab_1", AnimationsBuilder.definition(0.84)
             .marker("attack", 0.6, 0.72));
-    public static final String GUARD = BUILDER.add("guard", AnimationsBuilder.definition(0.4));
+    public static final String GUARD = BUILDER.add("guard", AnimationsBuilder.definition(0.16));
     public static final String BABYLON_1 = BUILDER.add("babylon_1", AnimationsBuilder.definition(1).marker("attack", 0.32));
     public static final String BABYLON_2 = BUILDER.add("babylon_2", AnimationsBuilder.definition(1).marker("attack", 0.32));
     public static final String BABYLON_3 = BUILDER.add("babylon_3", AnimationsBuilder.definition(1).marker("attack", 0.32));
-    public static final String EA = BUILDER.add("ea", AnimationsBuilder.definition(3.12)
-            .marker("start_attack", 0.1).marker("attack", 1.56));
+    public static final String BABYLON_4 = BUILDER.add("babylon_4", AnimationsBuilder.definition(1).marker("attack", 0.32));
+    public static final String LEAP = BUILDER.add("leap", AnimationsBuilder.definition(0.96)
+            .marker("leap", 0.32));
+    public static final String EA = BUILDER.add("ea", AnimationsBuilder.definition(5)
+            .marker("start_attack", 0.32).marker("attack", 3.72));
+
+    public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(4.6).infinite());
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
+
+    public static final String IDLE_BREAK_1 = BUILDER.add("idle_break_1", AnimationsBuilder.definition(2.68)
+            .withTransitionTime(0, 5));
+    public static final String IDLE_BREAK_2 = BUILDER.add("idle_break_2", AnimationsBuilder.definition(2.76)
+            .withTransitionTime(0, 5));
     public static final AnimationDefinitionContainer ANIMS = BUILDER.build();
 
     private final Vector4f summonColor = new Vector4f(1.0f, 0.85f, 0.3f, 0.7f);
@@ -75,10 +98,20 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
 
     public final HeldEquipmentHandler heldEquipmentHandler = new HeldEquipmentHandler(this, new ItemStack(FateItems.ENUMAELISH.get()), null);
 
-    private int chainCooldown = 200, leapCooldown;
+    private final CooldownHolder chainCooldown, leapCooldown;
+
+    private final Set<EnkiduChains> hitChains = new HashSet<>();
 
     public Gilgamesh(EntityType<? extends Gilgamesh> entityType, Level level) {
         super(entityType, level);
+        this.chainCooldown = this.createCooldown("chains", UniformGenerator.between(250, 400), this.hitChains::isEmpty);
+        this.leapCooldown = this.createCooldown("leap", UniformGenerator.between(80, 140));
+        this.moveControl = new MoveControllerPlus(this) {
+            @Override
+            public void strafe(float forward, float strafe) {
+                super.strafe(forward * 2, strafe);
+            }
+        };
         this.revealServant();
     }
 
@@ -99,22 +132,22 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
                 .start(STAB_1).play(BehaviourUtils.cooldownedPlay(true, 18, 30))
                 .condition(gil -> !gil.useRanged() && BehaviourUtils.ifCloserThan(4).test(gil))
                 .end(7)
-                .start(BABYLON_1, BABYLON_2, BABYLON_3).play(BehaviourUtils.cooldownedPlay(BehaviourUtils.ifCloserThan(20),
-                        (s, entity) -> 30 + entity.getRandom().nextInt(20) - (entity.chainCooldown > 0 ? 15 : 0)))
+                .start(BABYLON_1, BABYLON_2, BABYLON_3).play(BehaviourUtils.cooldownedPlay(BehaviourUtils.ifCloserThan(24),
+                        (s, entity) -> 30 + entity.getRandom().nextInt(20) - (!entity.chainCooldown.offCooldown() ? 20 : 0)))
                 .prepare(new SetWalkTargetWithinDist<Gilgamesh>()
-                        .min(8).max(18).speedMod(1.2f)).prepareOptional(BehaviourUtils.timedMoveAttack(15, 30))
+                        .min(8).max(20).speedMod(ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack(15, 30))
                 .end(11 * 3)
-                .start(BABYLON_1, BABYLON_2, BABYLON_3).play((PlayAnimation<Gilgamesh>) BehaviourUtils.<Gilgamesh>cooldownedPlay(BehaviourUtils.ifCloserThan(20),
-                                (s, entity) -> 30 + entity.getRandom().nextInt(20) - (entity.chainCooldown > 0 ? 15 : 0))
-                        .startCondition(gil -> gil.chainCooldown <= 0 && BehaviourUtils.ifCloserThan(16).test(gil)))
+                .start(BABYLON_1, BABYLON_2, BABYLON_3).play((PlayAnimation<Gilgamesh>) BehaviourUtils.<Gilgamesh>cooldownedPlay(BehaviourUtils.ifCloserThan(24),
+                                (s, entity) -> 30 + entity.getRandom().nextInt(20) - (!entity.chainCooldown.offCooldown() ? 20 : 0))
+                        .startCondition(gil -> gil.chainCooldown.offCooldown() && BehaviourUtils.ifCloserThan(16).test(gil)))
                 .condition(gil -> !gil.useRanged())
-                .prepare(new SetWalkTargetToAttackTarget<Gilgamesh>().closeEnoughDist(BehaviourUtils.closeEnough(16)))
+                .prepare(new SetWalkTargetToAttackTarget<Gilgamesh>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(18)))
                 .prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(9 * 3)
                 .start(EA).play(BehaviourUtils.cooldownedPlay(false, 20, 35))
                 .condition(BaseServant::canUseNobelPhantasm)
                 .prepare(new SetWalkTargetWithinDist<Gilgamesh>()
-                        .min(4).max(8).speedMod(1.1f)).prepareOptional(BehaviourUtils.moveAttack())
+                        .min(4).max(8).speedMod(ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.moveAttack())
                 .end(40)
                 .build();
     }
@@ -123,23 +156,26 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
     public ExtendedBehaviour<? extends BaseServant> getCooldownAI() {
         return SelectableBehaviourBuilder.<Gilgamesh>builder()
                 .add(3, Gilgamesh::useRanged, new Idle<>())
-                .add(10, new StrafeTarget<Gilgamesh>().strafeDistance(14))
-                .add(7, new SetWalkTargetAwayFromTarget<Gilgamesh>().radius(7).speedMod(1.1f), BehaviourUtils.moveTo())
-                .add(2, gil -> gil.leapCooldown < 0 && BehaviourUtils.ifCloserThan(7).test(gil), new LeapInDirection<Gilgamesh>()
-                        .horizontalDirection((owner, target) -> LeapInDirection.createBackwardsVec(owner.position(), target.position()))
+                .add(12, new StrafeTarget<Gilgamesh>().strafeDistance(15).speedMod(ATTACK_MOVE_SPEED))
+                .add(7, new SetWalkTargetAwayFromTarget<Gilgamesh>().radius(11).speedMod(ATTACK_MOVE_SPEED), BehaviourUtils.moveTo())
+                .add(4, gil -> gil.leapCooldown.offCooldown() && BehaviourUtils.ifCloserThan(7).test(gil), new OneshotAnimationPlay<Gilgamesh>(LEAP)
                         .whenStarting(e -> {
-                            e.leapCooldown = 80 + e.getRandom().nextInt(40);
+                            e.leapCooldown.use();
                             BehaviourUtils.modifyExpiringMemory(this, MemoryModuleType.ATTACK_COOLING_DOWN, -15);
-                        })).build();
+                        }), new Idle<>()).build();
+    }
+
+    @Override
+    protected String[] idleAnimations() {
+        return new String[]{IDLE_BREAK_1, IDLE_BREAK_2};
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide) {
-            --this.chainCooldown;
-            --this.leapCooldown;
             this.heldEquipmentHandler.setInUse(this.getAnimationHandler().isCurrent(EA) || this.healthBelow(0.5f));
+            this.hitChains.removeIf(chains -> !chains.isAlive());
         }
     }
 
@@ -173,6 +209,12 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
             }
             if (anim.isAt("attack")) {
                 this.attackWithRangedAttack(target);
+            }
+        } else if (anim.is(LEAP)) {
+            if (anim.isAt("leap")) {
+                Vec3 dir = this.getTarget() != null ? this.getTarget().position().subtract(this.position()) : this.getViewVector(1);
+                dir = new Vec3(dir.x(), 0, dir.z()).normalize().scale(-2);
+                this.setDeltaMovement(dir.x(), 0.3, dir.z());
             }
         } else {
             if (anim.isAt("attack")) {
@@ -230,7 +272,7 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
                 && this.getMainHandItem().is(FateItems.ENUMAELISH.get()) && this.getRandom().nextFloat() < 0.15) {
             this.playSound(FateSounds.GILGAMESH_BLOCK.get(), 1, 1);
             this.getAnimationHandler().setAnimation(GUARD);
-            if (damageSource.getEntity() instanceof LivingEntity entity) {
+            if (damageSource.getEntity() instanceof LivingEntity entity && entity.distanceToSqr(this) < 64) {
                 Vec3 dir = entity.position().subtract(this.position());
                 dir = new Vec3(dir.x(), 0, dir.z()).normalize().scale(5);
                 entity.setDeltaMovement(entity.getDeltaMovement().add(dir).add(0, 0.3, 0));
@@ -294,14 +336,14 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
 
     public void attackWithRangedAttack(LivingEntity target) {
         double perc = Mth.clamp(1 - this.getHealth() / this.getMaxHealth(), 0.2, 0.8);
-        int randAmount = (int) (18 * perc);
+        int randAmount = (int) (24 * perc);
         int base = 6 + (int) (6 * perc);
         int weaponAmount = this.getRandom().nextInt(Math.max(1, randAmount)) + base;
         if (this.getAnimationHandler().getAnimation() == null)
             this.spawnBehind(target, weaponAmount);
         else if (this.getAnimationHandler().isCurrent(BABYLON_1, BABYLON_2, BABYLON_3)) {
             int chainChance = 0;
-            if (this.chainCooldown < 0) {
+            if (this.chainCooldown.offCooldown()) {
                 if (this.getHealth() < this.getMaxHealth() * 0.3) {
                     chainChance = 3;
                 } else if (this.getHealth() < this.getMaxHealth() * 0.5) {
@@ -320,22 +362,25 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
     }
 
     private void spawnBehind(LivingEntity target, int amount) {
-        WeaponProjectile.spawnWeapons(this, target, amount, 7, WeaponProjectile.Type.BABYLON);
-        this.chainCooldown -= 50;
+        WeaponProjectile.spawnWeapons(this, target, amount, 6 + amount / 5, WeaponProjectile.Type.BABYLON);
     }
 
     private void spawnAroundTarget(LivingEntity target, int amount) {
         WeaponProjectile.spawnWeaponsAround(this, target, amount, 6 + amount / 5, WeaponProjectile.Type.BABYLON);
-        this.chainCooldown -= 50;
     }
 
     private void spawnChains(LivingEntity target, int amount) {
-        amount = Math.max(7, Mth.ceil(amount * 0.7));
+        amount = Math.max(10, Mth.ceil(amount * 0.7));
         EnkiduChains.spawnWeaponsAround(this, target, amount, 7 + amount / 7);
     }
 
     protected boolean useRanged() {
         return this.getMainHandItem().getItem() != FateItems.ENUMAELISH.get();
+    }
+
+    @Override
+    public String getDeathAnimation() {
+        return DEATH;
     }
 
     @Override
@@ -350,17 +395,15 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
 
     @Override
     public void onProjectileHit(Entity entity) {
-        if (entity instanceof EnkiduChains) {
-            if (this.chainCooldown < 0) {
+        if (entity instanceof EnkiduChains chains) {
+            if (this.hitChains.isEmpty()) {
                 BehaviourUtils.modifyExpiringMemory(this, MemoryModuleType.ATTACK_COOLING_DOWN, -20);
-                this.chainCooldown = 250 + this.getRandom().nextInt(100);
-                LivingEntity target = BrainUtils.getTargetOfEntity(this);
-                if (target != null && this.distanceToSqr(target) < 16) {
-                    Vec3 dir = target.position().subtract(this.position());
-                    dir = new Vec3(-dir.x(), 0, -dir.z()).normalize().scale(4.5);
-                    entity.setDeltaMovement(dir.x(), 0.2, dir.z());
+                this.chainCooldown.use();
+                if (BehaviourUtils.ifCloserThan(6).test(this)) {
+                    this.getAnimationHandler().setAnimation(LEAP);
                 }
             }
+            this.hitChains.add(chains);
         }
     }
 }
