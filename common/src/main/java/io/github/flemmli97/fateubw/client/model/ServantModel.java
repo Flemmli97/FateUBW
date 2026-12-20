@@ -186,11 +186,11 @@ public class ServantModel<T extends LivingEntity & AnimatedEntity & ServantModel
         }
         animation.doAnimation(this, "look", entity.tickCount, partialTick, 1);
         if (!animation.has("walk")) {
-            defaulted.doAnimation(this, "walk", entity.tickCount, partialTick, entity.interpolatedMoveTick(partialTick), false, true);
+            defaulted.doAnimation(this, "walk", entity.getMoveTick(partialTick), entity.interpolatedMoveTick(partialTick), false, true);
         } else {
-            animation.doAnimation(this, "walk", entity.tickCount, partialTick, entity.interpolatedMoveTick(partialTick));
+            animation.doAnimationWith(this, "walk", entity.getMoveTick(partialTick), entity.interpolatedMoveTick(partialTick));
         }
-        animation.doAnimation(this, "run", entity.tickCount, partialTick, entity.interpolatedMoveTickOf(MoveType.RUN, partialTick));
+        animation.doAnimationWith(this, "run", entity.getMoveTick(partialTick), entity.interpolatedMoveTickOf(MoveType.RUN, partialTick));
         animation.doAnimation(this, "blink", entity.blinkTick(), partialTick, 1);
         // Legacy
         if (this.bodyVehicleOffset != null) {

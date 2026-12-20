@@ -5,6 +5,7 @@ import io.github.flemmli97.fateubw.api.datapack.AttributeHolderProperties;
 import io.github.flemmli97.fateubw.common.datapack.DatapackHandler;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.BehaviourUtils;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.SetTargetFromRider;
+import io.github.flemmli97.fateubw.common.entity.utils.MoveAnimated;
 import io.github.flemmli97.fateubw.common.entity.utils.MoveStateTracker;
 import io.github.flemmli97.fateubw.common.entity.utils.MoveType;
 import io.github.flemmli97.fateubw.common.entity.utils.TargetableOpponent;
@@ -67,7 +68,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public abstract class SummonedEntity extends PathfinderMob implements AnimatedEntity, OwnableEntity, AOEAttackEntity,
-        SmartBrainOwner<SummonedEntity>, TargetableOpponent {
+        SmartBrainOwner<SummonedEntity>, TargetableOpponent, MoveAnimated {
 
     protected static final EntityDataAccessor<Byte> MOVE_FLAGS = SynchedEntityData.defineId(SummonedEntity.class, EntityDataSerializers.BYTE);
 
@@ -212,12 +213,9 @@ public abstract class SummonedEntity extends PathfinderMob implements AnimatedEn
         this.tickBrain(this);
     }
 
-    public float interpolatedMoveTick(float partialTick) {
-        return this.moveStateTracker.interpolatedMoveTick(partialTick);
-    }
-
-    public float interpolatedMoveTickOf(MoveType type, float partialTick) {
-        return this.moveStateTracker.interpolatedMoveTickOf(type, partialTick);
+    @Override
+    public MoveStateTracker moveStateTracker() {
+        return this.moveStateTracker;
     }
 
     public MoveType calculateMoveType() {

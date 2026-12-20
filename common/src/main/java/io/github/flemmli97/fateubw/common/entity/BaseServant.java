@@ -10,6 +10,7 @@ import io.github.flemmli97.fateubw.common.datapack.DatapackHandler;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.BehaviourUtils;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.SetTargetFromRider;
 import io.github.flemmli97.fateubw.common.entity.utils.CooldownHolder;
+import io.github.flemmli97.fateubw.common.entity.utils.MoveAnimated;
 import io.github.flemmli97.fateubw.common.entity.utils.MoveStateTracker;
 import io.github.flemmli97.fateubw.common.entity.utils.MoveType;
 import io.github.flemmli97.fateubw.common.entity.utils.ServantModelLike;
@@ -499,13 +500,8 @@ public abstract class BaseServant extends PathfinderMob implements AnimatedEntit
     }
 
     @Override
-    public float interpolatedMoveTick(float partialTick) {
-        return this.moveStateTracker.interpolatedMoveTick(partialTick);
-    }
-
-    @Override
-    public float interpolatedMoveTickOf(MoveType moveType, float partialTick) {
-        return this.moveStateTracker.interpolatedMoveTickOf(moveType, partialTick);
+    public MoveStateTracker moveStateTracker() {
+        return this.moveStateTracker;
     }
 
     public MoveType calculateMoveType() {

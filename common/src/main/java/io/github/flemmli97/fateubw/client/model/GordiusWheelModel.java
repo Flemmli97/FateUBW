@@ -49,8 +49,8 @@ public class GordiusWheelModel extends ExtendedEntityModel<GordiusWheel> impleme
         float partialTick = this.getPartialTick();
         if (entity.deathTime <= 0) {
             this.animation.get().doAnimation(this, "idle", entity.tickCount, partialTick);
-            this.animation.get().doAnimation(this, "walk", entity.tickCount, partialTick, entity.interpolatedMoveTick(partialTick));
-            this.animation.get().doAnimation(this, "run", entity.tickCount, partialTick, entity.interpolatedMoveTickOf(MoveType.RUN, partialTick));
+            this.animation.get().doAnimationWith(this, "walk", entity.getMoveTick(partialTick), entity.interpolatedMoveTick(partialTick));
+            this.animation.get().doAnimationWith(this, "run", entity.getMoveTick(partialTick), entity.interpolatedMoveTickOf(MoveType.RUN, partialTick));
             if (entity.getMoveType() != MoveType.NONE)
                 entity.wheelPartial = partialTick;
             this.animation.get().doAnimation(this, "wheel_move", entity.wheelMoveTick + entity.wheelPartial

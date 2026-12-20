@@ -48,11 +48,11 @@ public class HopliteModel<T extends Hoplite> extends ExtendedEntityModel<T> {
         if (entity.deathTime <= 0) {
             if (entity.isBlockingShield()) {
                 this.animation.get().doAnimation(this, "block", entity.tickCount, partialTick);
-                this.animation.get().doAnimation(this, "block_walk", entity.tickCount, partialTick, entity.interpolatedMoveTick(partialTick));
+                this.animation.get().doAnimationWith(this, "block_walk", entity.getMoveTick(partialTick), entity.interpolatedMoveTick(partialTick));
             } else {
                 this.animation.get().doAnimation(this, "idle", entity.tickCount, partialTick);
-                this.animation.get().doAnimation(this, "walk", entity.tickCount, partialTick, entity.interpolatedMoveTick(partialTick));
-                this.animation.get().doAnimation(this, "run", entity.tickCount, partialTick, entity.interpolatedMoveTickOf(MoveType.RUN, partialTick));
+                this.animation.get().doAnimationWith(this, "walk", entity.getMoveTick(partialTick), entity.interpolatedMoveTick(partialTick));
+                this.animation.get().doAnimationWith(this, "run", entity.getMoveTick(partialTick), entity.interpolatedMoveTickOf(MoveType.RUN, partialTick));
             }
         }
         if (this.riding) {

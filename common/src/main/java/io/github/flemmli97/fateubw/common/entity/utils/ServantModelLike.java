@@ -9,17 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 
-public interface ServantModelLike {
+public interface ServantModelLike extends MoveAnimated {
 
     Map<Item, ItemStack> STACK_CACHE = new HashMap<>();
 
     static ItemStack getStack(Item item) {
         return STACK_CACHE.computeIfAbsent(item, i -> new ItemStack(item));
     }
-
-    float interpolatedMoveTick(float partialTick);
-
-    float interpolatedMoveTickOf(MoveType moveType, float partialTick);
 
     default boolean flipAnimation() {
         return false;

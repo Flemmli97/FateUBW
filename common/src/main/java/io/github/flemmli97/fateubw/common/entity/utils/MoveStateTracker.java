@@ -3,7 +3,9 @@ package io.github.flemmli97.fateubw.common.entity.utils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 public class MoveStateTracker {
@@ -13,13 +15,20 @@ public class MoveStateTracker {
     private final EntityDataAccessor<Byte> moveFlagData;
     private final Supplier<MoveType> calculateState;
     private final int[] states = new int[MoveType.values().length];
+    private final DoubleSupplier speedModSupplier;
     private int genericMoveTick;
+    private float speedMod, speedBasedEntityTick;
 
     public MoveStateTracker(LivingEntity entity, int transitionTime, EntityDataAccessor<Byte> moveFlagData, Supplier<MoveType> calculateState) {
+        this(entity, transitionTime, moveFlagData, calculateState, null);
+    }
+
+    public MoveStateTracker(LivingEntity entity, int transitionTime, EntityDataAccessor<Byte> moveFlagData, Supplier<MoveType> calculateState, DoubleSupplier speedModSupplier) {
         this.entity = entity;
         this.transitionTime = transitionTime;
         this.moveFlagData = moveFlagData;
         this.calculateState = calculateState;
+        this.speedModSupplier = speedModSupplier;
     }
 
     private MoveType getCurrent() {
@@ -52,6 +61,14 @@ public class MoveStateTracker {
         } else {
             this.genericMoveTick = Math.max(-1, --this.genericMoveTick);
         }
+        double speedMod;
+        if (this.speedModSupplier == null) {
+            speedMod = Math.max(0, this.entity.getAttributeValue(Attributes.MOVEMENT_SPEED) / this.entity.getAttributeBaseValue(Attributes.MOVEMENT_SPEED));
+        } else {
+            speedMod = this.speedModSupplier.getAsDouble();
+        }
+        this.speedMod = (float) speedMod;
+        this.speedBasedEntityTick +=  this.speedMod;
     }
 
     public float interpolatedMoveTick(float partialTick) {
@@ -69,5 +86,9 @@ public class MoveStateTracker {
         float speedMod = moveType.speedDependent ? Mth.clamp(this.entity.walkAnimation.speed(partialTick) / 0.25f, 0, 1) : 1;
         MoveType current = this.getCurrent();
         return Mth.clamp((tick + (current == moveType ? partialTick : -partialTick)) / (float) this.transitionTime, 0, 1) * speedMod;
+    }
+
+    public float getMoveTick(float partialTick) {
+        return this.speedBasedEntityTick - 1 + this.speedMod * partialTick;
     }
 }
