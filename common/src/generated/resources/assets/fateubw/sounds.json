@@ -82,6 +82,15 @@
     ],
     "subtitle": "fateubw:entity.excalibur.shoot"
   },
+  "entity.gaebolg.impact": {
+    "sounds": [
+      "random/explode1",
+      "random/explode2",
+      "random/explode3",
+      "random/explode4"
+    ],
+    "subtitle": "fateubw:entity.gaebolg.impact"
+  },
   "entity.gilgamesh.block": {
     "sounds": [
       "random/explode1",

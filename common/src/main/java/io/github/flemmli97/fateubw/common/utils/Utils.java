@@ -157,8 +157,7 @@ public class Utils {
         };
     }
 
-    public static List<Vec3> randomSidedPositions(LivingEntity thrower, int amount, int range) {
-        Vec3 pos = thrower.position();
+    public static List<Vec3> randomSidedPositions(LivingEntity thrower, int amount, int range, boolean allowCenter) {
         Vec3 vert = new Vec3(0, 1, 0);
         Vec3 hor = thrower.calculateViewVector(0, thrower.getViewYRot(1) - 90);
         vert.normalize();
@@ -169,7 +168,7 @@ public class Utils {
             Pair<Integer, Integer> offset = Pair.of(thrower.getRandom().nextInt(range) - (range - 1) / 2, thrower.getRandom().nextInt((range + 1) / 2));
             double distance = (offset.getFirst() * offset.getFirst() + offset.getSecond() * offset.getSecond());
             int retry = 0;
-            while (distance > rangeSq || offsets.contains(offset) || (offset.getFirst() == 0 && offset.getSecond() == 0)) {
+            while (distance > rangeSq || offsets.contains(offset) || (!allowCenter && offset.getFirst() == 0 && offset.getSecond() == 0)) {
                 offset = Pair.of(thrower.getRandom().nextInt(range) - (range - 1) / 2, thrower.getRandom().nextInt((range + 1) / 2));
                 distance = (offset.getFirst() * offset.getFirst() + offset.getSecond() * offset.getSecond());
                 if (++retry > 10)
@@ -177,7 +176,7 @@ public class Utils {
             }
             offsets.add(offset);
         }
-        return offsets.stream().map(p -> pos.add(hor.scale(p.getFirst() * 2)).add(vert.scale(p.getSecond() * 2 + 1)))
+        return offsets.stream().map(p -> hor.scale(p.getFirst() * 2).add(vert.scale(p.getSecond() * 2 + 1)))
                 .toList();
     }
 

@@ -441,7 +441,7 @@ public class Medea extends BaseServant {
         if (eff != null)
             strength = eff.getAmplifier();
         int amount = this.getRandom().nextInt(2) + 1;
-        for (Vec3 offset : Utils.randomSidedPositions(this, amount, 7)) {
+        for (Vec3 offset : Utils.randomSidedPositions(this, amount, 7, false)) {
             MagicBeam beam = new MagicBeam(this.level(), this, target);
             beam.setDamageMultiplier(0.9f + strength * 0.15f);
             beam.setPos(offset.x, offset.y, offset.z);

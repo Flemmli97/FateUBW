@@ -68,7 +68,7 @@ public class MoveStateTracker {
             speedMod = this.speedModSupplier.getAsDouble();
         }
         this.speedMod = (float) speedMod;
-        this.speedBasedEntityTick +=  this.speedMod;
+        this.speedBasedEntityTick += this.speedMod;
     }
 
     public float interpolatedMoveTick(float partialTick) {

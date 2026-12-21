@@ -33,6 +33,8 @@ public class FateSounds {
             b -> b.defaultTranslation("Weapon spawns").sound(SoundEvents.BEACON_ACTIVATE.getLocation()));
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> CALAD_BOLG_IMPACT = register("entity.caladbolg.impact",
             b -> b.defaultTranslation("Calad Bolg impact").sound(ResourceLocation.withDefaultNamespace("random/explode"), 4));
+    public static final RegistryEntrySupplier<SoundEvent, SoundEvent> GAE_BOLG_IMPACT = register("entity.gaebolg.impact",
+            b -> b.defaultTranslation("Gae Bolg impact").sound(ResourceLocation.withDefaultNamespace("random/explode"), 4));
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> CHAIN_MOVE = register("entity.chain",
             b -> b.defaultTranslation("Chains rattles").sound(ResourceLocation.withDefaultNamespace("block/chain/break"), 4));
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> DAGGER_THROW = register("entity.dagger.throw", "Dagger thrown");

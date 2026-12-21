@@ -9,6 +9,7 @@ import io.github.flemmli97.fateubw.common.entity.misc.EnumaElish;
 import io.github.flemmli97.fateubw.common.entity.misc.WeaponProjectile;
 import io.github.flemmli97.fateubw.common.entity.utils.CooldownHolder;
 import io.github.flemmli97.fateubw.common.entity.utils.OnProjectileHit;
+import io.github.flemmli97.fateubw.common.particles.SwirlingCylinderData;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailParticleData;
 import io.github.flemmli97.fateubw.common.particles.trail.provider.ParticlePositionProvider;
@@ -74,10 +75,14 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
     public static final String STAB_1 = BUILDER.add("stab_1", AnimationsBuilder.definition(0.84)
             .marker("attack", 0.6, 0.72));
     public static final String GUARD = BUILDER.add("guard", AnimationsBuilder.definition(0.16));
-    public static final String BABYLON_1 = BUILDER.add("babylon_1", AnimationsBuilder.definition(1).marker("attack", 0.32));
-    public static final String BABYLON_2 = BUILDER.add("babylon_2", AnimationsBuilder.definition(1).marker("attack", 0.32));
-    public static final String BABYLON_3 = BUILDER.add("babylon_3", AnimationsBuilder.definition(1).marker("attack", 0.32));
-    public static final String BABYLON_4 = BUILDER.add("babylon_4", AnimationsBuilder.definition(1).marker("attack", 0.32));
+    public static final String BABYLON_1 = BUILDER.add("babylon_1", AnimationsBuilder.definition(1.2)
+            .marker("attack", 0.24));
+    public static final String BABYLON_2 = BUILDER.add("babylon_2", AnimationsBuilder.definition(1.2)
+            .marker("attack", 0.24));
+    public static final String BABYLON_3 = BUILDER.add("babylon_3", AnimationsBuilder.definition(1.2)
+            .marker("attack", 0.24));
+    public static final String BABYLON_4 = BUILDER.add("babylon_4", AnimationsBuilder.definition(1.6)
+            .marker("attack", 0.24));
     public static final String LEAP = BUILDER.add("leap", AnimationsBuilder.definition(0.96)
             .marker("leap", 0.32));
     public static final String EA = BUILDER.add("ea", AnimationsBuilder.definition(5)
@@ -133,22 +138,29 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
                 .condition(gil -> !gil.useRanged() && BehaviourUtils.ifCloserThan(4).test(gil))
                 .end(7)
                 .start(BABYLON_1, BABYLON_2, BABYLON_3).play(BehaviourUtils.cooldownedPlay(BehaviourUtils.ifCloserThan(24),
-                        (s, entity) -> 30 + entity.getRandom().nextInt(20) - (!entity.chainCooldown.offCooldown() ? 20 : 0)))
+                        30, 50, entity -> entity.chainCooldown.offCooldown() ? 0 : 20))
                 .prepare(new SetWalkTargetWithinDist<Gilgamesh>()
                         .min(8).max(20).speedMod(ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack(15, 30))
                 .end(11 * 3)
                 .start(BABYLON_1, BABYLON_2, BABYLON_3).play((PlayAnimation<Gilgamesh>) BehaviourUtils.<Gilgamesh>cooldownedPlay(BehaviourUtils.ifCloserThan(24),
-                                (s, entity) -> 30 + entity.getRandom().nextInt(20) - (!entity.chainCooldown.offCooldown() ? 20 : 0))
+                                30, 50, entity -> entity.chainCooldown.offCooldown() ? 0 : 20)
                         .startCondition(gil -> gil.chainCooldown.offCooldown() && BehaviourUtils.ifCloserThan(16).test(gil)))
                 .condition(gil -> !gil.useRanged())
                 .prepare(new SetWalkTargetToAttackTarget<Gilgamesh>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(18)))
                 .prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(9 * 3)
+                .start(BABYLON_4).play((PlayAnimation<Gilgamesh>) BehaviourUtils.<Gilgamesh>cooldownedPlay(BehaviourUtils.ifCloserThan(24),
+                                30, 50, entity -> entity.chainCooldown.offCooldown() ? 0 : 20)
+                        .startCondition(gil -> gil.chainCooldown.offCooldown() && BehaviourUtils.ifCloserThan(16).test(gil)))
+                .condition(gil -> gil.healthBelow(0.6f))
+                .prepare(new SetWalkTargetToAttackTarget<Gilgamesh>().speedMod((owner, target) -> ATTACK_MOVE_SPEED).closeEnoughDist(BehaviourUtils.closeEnough(18)))
+                .prepareOptional(BehaviourUtils.timedMoveAttack())
+                .end(18)
                 .start(EA).play(BehaviourUtils.cooldownedPlay(false, 20, 35))
                 .condition(BaseServant::canUseNobelPhantasm)
                 .prepare(new SetWalkTargetWithinDist<Gilgamesh>()
                         .min(4).max(8).speedMod(ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.moveAttack())
-                .end(40)
+                .end(50)
                 .build();
     }
 
@@ -176,12 +188,22 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
         if (!this.level().isClientSide) {
             this.heldEquipmentHandler.setInUse(this.getAnimationHandler().isCurrent(EA) || this.healthBelow(0.5f));
             this.hitChains.removeIf(chains -> !chains.isAlive());
+        } else {
+            for (int i = 0; i < 16; i++) {
+                double scale = this.random.nextDouble() * 5;
+                float width = (float) (this.getBbWidth() * 2 * (Math.sqrt(scale * 0.5) + 0.1) + this.getRandom().nextDouble() * 0.6 - 0.2);
+                this.level().addParticle(new SwirlingCylinderData(FateParticles.SWIRLING_CYLINDER.get(),
+                                width, width, 0.25f,
+                                1, 0, 0, 0.6f,
+                                1, 0, 0, 0.6f, 12, false),
+                        this.getX(), this.getY(scale), this.getZ(), 0, 0, 0);
+            }
         }
     }
 
     @Override
     public void setupAttack(AnimationDefinition anim) {
-        if (this.getAnimationHandler().isCurrent(BABYLON_1, BABYLON_2, BABYLON_3)) {
+        if (this.getAnimationHandler().isCurrent(BABYLON_1, BABYLON_2, BABYLON_3, BABYLON_4)) {
             BrainUtils.clearMemory(this, MemoryModuleType.LOOK_TARGET);
             this.getNavigation().stop();
             return;
@@ -202,7 +224,7 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
             if (anim.isAt("attack")) {
                 this.ea(this.getTargetPosition());
             }
-        } else if (anim.is(BABYLON_1, BABYLON_2, BABYLON_3)) {
+        } else if (anim.is(BABYLON_1, BABYLON_2, BABYLON_3, BABYLON_4)) {
             LivingEntity target = this.getTarget();
             if (!anim.isPast("attack") && target != null) {
                 this.getLookControl().setLookAt(target, 60.0F, 30.0F);
@@ -335,9 +357,9 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
     }
 
     public void attackWithRangedAttack(LivingEntity target) {
-        double perc = Mth.clamp(1 - this.getHealth() / this.getMaxHealth(), 0.2, 0.8);
-        int randAmount = (int) (24 * perc);
-        int base = 6 + (int) (6 * perc);
+        double perc = Mth.clamp(1 - this.getHealth() / this.getMaxHealth(), 0.2, 1);
+        int randAmount = (int) (16 * perc);
+        int base = 6 + (int) (8 * perc);
         int weaponAmount = this.getRandom().nextInt(Math.max(1, randAmount)) + base;
         if (this.getAnimationHandler().getAnimation() == null)
             this.spawnBehind(target, weaponAmount);
@@ -358,6 +380,8 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
                 this.spawnAroundTarget(target, weaponAmount);
             else
                 this.spawnBehind(target, weaponAmount);
+        } else if (this.getAnimationHandler().isCurrent(BABYLON_4)) {
+            this.spawnInFront(target);
         }
     }
 
@@ -372,6 +396,10 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
     private void spawnChains(LivingEntity target, int amount) {
         amount = Math.max(10, Mth.ceil(amount * 0.7));
         EnkiduChains.spawnWeaponsAround(this, target, amount, 7 + amount / 7);
+    }
+
+    private void spawnInFront(LivingEntity target) {
+        WeaponProjectile.spawnWeaponsInFront(this, target, WeaponProjectile.Type.BABYLON);
     }
 
     protected boolean useRanged() {

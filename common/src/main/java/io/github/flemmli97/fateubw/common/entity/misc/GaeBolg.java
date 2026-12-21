@@ -3,13 +3,21 @@ package io.github.flemmli97.fateubw.common.entity.misc;
 import io.github.flemmli97.fateubw.common.config.CommonConfig;
 import io.github.flemmli97.fateubw.common.entity.servant.Cuchulainn;
 import io.github.flemmli97.fateubw.common.entity.utils.EntityTrailHandler;
+import io.github.flemmli97.fateubw.common.network.S2CScreenShake;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.provider.ParticlePositionProvider;
 import io.github.flemmli97.fateubw.common.registry.FateDamageTypes;
 import io.github.flemmli97.fateubw.common.registry.FateEntities;
 import io.github.flemmli97.fateubw.common.registry.FateItems;
+import io.github.flemmli97.fateubw.common.registry.FateParticles;
+import io.github.flemmli97.fateubw.common.registry.FateSounds;
 import io.github.flemmli97.fateubw.common.utils.Utils;
+import io.github.flemmli97.tenshilib.common.particle.AdvancedParticleContainer;
+import io.github.flemmli97.tenshilib.common.particle.data.ColorData;
+import io.github.flemmli97.tenshilib.common.particle.data.ParticleMetaData;
+import io.github.flemmli97.tenshilib.common.particle.data.ScaleData;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -20,11 +28,17 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class GaeBolg extends BaseProjectile {
+
+    public static final double RADIUS = 7;
 
     private static final TrailInfo INFO = TrailInfo.builder(new ParticlePositionProvider.ParticlePositionData(0))
             .setColor(121 / 255f, 15 / 255f, 15 / 255f, 0.5f)
@@ -85,28 +99,20 @@ public class GaeBolg extends BaseProjectile {
     }
 
     @Override
-    protected boolean entityRayTraceHit(EntityHitResult res) {
-        if (this.target != null && res.getEntity() != this.target)
-            return false;
-        float health = res.getEntity() instanceof LivingEntity living ? living.getMaxHealth() : 0;
-        res.getEntity().hurt(FateDamageTypes.indirect(FateDamageTypes.GAE_BOLG, this, this.getOwner()),
-                Utils.randomizeDamage(this.getRandom(), Utils.magicDamage(this.getOwner()) + CommonConfig.gaeBolgDmg + health * 0.15f));
-        if (res.getEntity() instanceof LivingEntity living && (!(res.getEntity() instanceof Player player) || !player.getAbilities().invulnerable)) {
-            for (MobEffectInstance effect : CommonConfig.gaeBolgEffect.potions()) {
-                living.addEffect(effect);
-            }
-        }
-        this.discard();
-        return true;
-    }
-
-    @Override
     public void moveEntity() {
         if (this.level().isClientSide) {
             // Do client side detection too for block bounce
             this.doCollision();
         }
         super.moveEntity();
+    }
+
+    @Override
+    protected boolean entityRayTraceHit(EntityHitResult res) {
+        if (this.target != null && res.getEntity() != this.target)
+            return false;
+        this.doHit(res.getLocation().x, res.getLocation().y, res.getLocation().z, res.getEntity());
+        return true;
     }
 
     @Override
@@ -125,7 +131,47 @@ public class GaeBolg extends BaseProjectile {
             return;
         }
         if (!this.level().isClientSide)
-            this.discard();
+            this.doHit(hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, null);
+    }
+
+    private void doHit(double x, double y, double z, @Nullable Entity hit) {
+        this.doHitTarget(hit);
+        this.level().playSound(null, x, y, z, FateSounds.GAE_BOLG_IMPACT.get(), this.getSoundSource(), 2, 1);
+        this.discard();
+        S2CScreenShake.sendAround(this, 20, 30, 1.5f);
+    }
+
+    protected void doHitTarget(@Nullable Entity hit) {
+        float dmg = Utils.magicDamage(this.getOwner()) + CommonConfig.gaeBolgDmg;
+        if (hit != null) {
+            float health = hit instanceof LivingEntity living ? living.getMaxHealth() : 0;
+            hit.hurt(FateDamageTypes.indirect(FateDamageTypes.GAE_BOLG, this, this.getOwner()),
+                    Utils.randomizeDamage(this.getRandom(), dmg + health * 0.15f));
+            if (hit instanceof LivingEntity living && (!(hit instanceof Player player) || !player.getAbilities().invulnerable)) {
+                for (MobEffectInstance effect : CommonConfig.gaeBolgEffect.potions()) {
+                    living.addEffect(effect);
+                }
+            }
+        }
+        Vec3 pos = hit != null ? hit.position() : this.position();
+        List<Entity> list = this.level().getEntities(this, new AABB(-RADIUS, -RADIUS, -RADIUS, RADIUS, RADIUS, RADIUS).move(pos));
+        final double RAD_SQR = RADIUS * RADIUS;
+        for (Entity e : list) {
+            double dist;
+            if ((dist = e.distanceToSqr(this)) > RAD_SQR || (e != hit && !this.canHit(e)))
+                continue;
+            float health = hit instanceof LivingEntity living ? living.getMaxHealth() : 0;
+            float dmgPerc = (float) Mth.clamp(1 - (dist / RAD_SQR * 0.8), 0.3f, 1);
+            e.hurt(FateDamageTypes.indirect(FateDamageTypes.CALADBOLG, this, this.getOwner()),
+                    Utils.randomizeDamage(this.getRandom(), (dmg + health * 0.15f) * dmgPerc));
+        }
+        if (this.level() instanceof ServerLevel) {
+            AdvancedParticleContainer.make(FateParticles.SPHERE_CLOUD.get())
+                    .addData(new ScaleData(0, (float) RADIUS, 4))
+                    .addData(new ColorData(181 / 255f, 35 / 255f, 35 / 255f, 0.7f))
+                    .addData(new ParticleMetaData(30, false, 0))
+                    .add(this.level(), null, this.getX(), this.getY(0.5), this.getZ(), true);
+        }
     }
 
     @Override

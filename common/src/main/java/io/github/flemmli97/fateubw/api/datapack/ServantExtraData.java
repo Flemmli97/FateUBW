@@ -42,6 +42,8 @@ public class ServantExtraData {
     public static final DataType<Float> BLOCK_CHANCE = register(Fate.MODID, "block_chance", Codec.FLOAT, 0.1f);
     public static final DataType<NumberProvider> REALITY_MARBLE_DURATION = register(Fate.MODID, "reality_marble_duration", NumberProviders.CODEC, ConstantValue.exactly(1200));
     public static final DataType<NumberProvider> DIARMUID_UNSEALED_DURATION = register(Fate.MODID, "diarmuid_unsealed_duration", NumberProviders.CODEC, UniformGenerator.between(300, 600));
+    public static final DataType<NumberProvider> BATTLE_CONTINUE_COOLDOWN = register(Fate.MODID, "battle_continue_cooldown", NumberProviders.CODEC, ConstantValue.exactly(12000));
+    public static final DataType<NumberProvider> BATTLE_CONTINUE_DURATION = register(Fate.MODID, "battle_continue_duration", NumberProviders.CODEC, UniformGenerator.between(300, 400));
 
     public static final Codec<ServantExtraData> CODEC = new Codec<>() {
         @Override

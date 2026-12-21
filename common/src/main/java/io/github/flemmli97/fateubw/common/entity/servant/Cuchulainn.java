@@ -1,10 +1,12 @@
 package io.github.flemmli97.fateubw.common.entity.servant;
 
 import io.github.flemmli97.fateubw.Fate;
+import io.github.flemmli97.fateubw.api.datapack.ServantExtraData;
 import io.github.flemmli97.fateubw.common.entity.BaseServant;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.BehaviourUtils;
 import io.github.flemmli97.fateubw.common.entity.ai.behaviour.OneshotAnimationPlay;
 import io.github.flemmli97.fateubw.common.entity.misc.GaeBolg;
+import io.github.flemmli97.fateubw.common.entity.utils.CooldownHolder;
 import io.github.flemmli97.fateubw.common.entity.utils.ServantModelLike;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailParticleData;
@@ -28,7 +30,6 @@ import io.github.flemmli97.tenshilib.common.particle.data.ParticleMetaData;
 import io.github.flemmli97.tenshilib.common.registry.TenshilibSyncableEntityDatas;
 import io.github.flemmli97.tenshilib.common.utils.TypedResource;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -46,6 +47,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.tslat.smartbrainlib.api.core.behaviour.ExtendedBehaviour;
@@ -89,8 +91,8 @@ public class Cuchulainn extends BaseServant {
             .marker("throw", 3.16).marker("jump", 0.36)
             .marker("float_start", 0.52).marker("float_end", 3.4));
 
-    public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(3.72).infinite());
-    public static final String DEATH_CONTINUE = BUILDER.add("death_continue", AnimationsBuilder.definition(2.84).infinite());
+    public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(4.84).infinite());
+    public static final String DEATH_CONTINUE = BUILDER.add("death_continue", AnimationsBuilder.definition(3.64).withTransitionTime(0, 7));
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
 
     public static final String IDLE_BREAK_1 = BUILDER.add("idle_break_1", AnimationsBuilder.definition(2.24)
@@ -101,7 +103,7 @@ public class Cuchulainn extends BaseServant {
 
     public static final TypedResource<Vec3> LOOK_DIRECTION = new TypedResource<>(Fate.modRes("charge_direction"));
 
-    private int gaeBolgThrowTick;
+    private final CooldownHolder gaeBolgThrowTick, battleContinueCooldown, battleContinueDuration;
 
     private final AnimationHandler<Cuchulainn> animationHandler = new AnimationHandler<>(this, ANIMS).withChangeListener(anim -> {
         if (!this.level().isClientSide()) {
@@ -116,6 +118,9 @@ public class Cuchulainn extends BaseServant {
 
     public Cuchulainn(EntityType<? extends BaseServant> entityType, Level level) {
         super(entityType, level);
+        this.gaeBolgThrowTick = this.createCooldown("gae_bolg_tick", ConstantValue.exactly(100)).persist();
+        this.battleContinueCooldown = this.createCooldown("battle_continue_cooldown", this.props().getConfig(ServantExtraData.BATTLE_CONTINUE_COOLDOWN)).persist();
+        this.battleContinueDuration = this.createCooldown("battle_continue_duration", this.props().getConfig(ServantExtraData.BATTLE_CONTINUE_DURATION)).persist();
     }
 
     @Override
@@ -198,8 +203,7 @@ public class Cuchulainn extends BaseServant {
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide) {
-            this.gaeBolgThrowTick = Math.max(0, --this.gaeBolgThrowTick);
-            if (this.gaeBolgThrowTick == 1 && this.getMainHandItem().getItem() != FateItems.GAEBOLG.get())
+            if (this.gaeBolgThrowTick.cooldown() == 1 && this.getMainHandItem().getItem() != FateItems.GAEBOLG.get())
                 this.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FateItems.GAEBOLG.get()));
             if (this.healthBelow(0.25f)) {
                 this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 1, 2, false, false));
@@ -230,18 +234,6 @@ public class Cuchulainn extends BaseServant {
                 }
             }
         }
-    }
-
-    @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("GaeBolgTick", this.gaeBolgThrowTick);
-    }
-
-    @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.gaeBolgThrowTick = tag.getInt("GaeBolgTick");
     }
 
     @Override
@@ -383,12 +375,30 @@ public class Cuchulainn extends BaseServant {
     }
 
     @Override
+    public boolean isValidParticipant() {
+        return super.isValidParticipant() || this.getAnimationHandler().isCurrent(DEATH_CONTINUE);
+    }
+
+    @Override
     public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {
         return false;
     }
 
     @Override
+    public boolean isAlive() {
+        return super.isAlive() && (this.getAnimationHandler() == null || !this.getAnimationHandler().isCurrent(DEATH_CONTINUE));
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return this.isDeadOrDying() || this.getAnimationHandler().isCurrent(DEATH_CONTINUE);
+    }
+
+    @Override
     public boolean isInvulnerableTo(DamageSource source) {
+        if (this.getAnimationHandler().isCurrent(DEATH_CONTINUE)) {
+            return true;
+        }
         if (this.getAnimationHandler().isCurrent(GAE_BOLG) && this.isNoblePhantasmImmune(source)) {
             return true;
         }
@@ -396,8 +406,20 @@ public class Cuchulainn extends BaseServant {
     }
 
     @Override
+    protected void actuallyHurt(DamageSource damageSource, float damageAmount) {
+        super.actuallyHurt(damageSource, damageAmount);
+        if (this.battleContinueDuration.active()) {
+            this.setHealth(0.0001f);
+        } else if (this.getHealth() <= 0 && this.battleContinueCooldown.offCooldown()) {
+            this.getAnimationHandler().setAnimation(DEATH_CONTINUE);
+            this.setHealth(0.0001f);
+            this.battleContinueCooldown.use();
+        }
+    }
+
+    @Override
     protected boolean ignoreExternalMobInfluence() {
-        return this.getAnimationHandler().isCurrent(SPEAR_COMBO) && this.getAnimationHandler().getAnimation().isPast("attack_final_start");
+        return this.getAnimationHandler().isCurrent(SPEAR_COMBO, DEATH_CONTINUE) && this.getAnimationHandler().getAnimation().isPast("attack_final_start");
     }
 
     @Override
@@ -414,13 +436,13 @@ public class Cuchulainn extends BaseServant {
         gaeBolg.shootAtPosition(pos.x(), pos.y(), pos.z(), 2, 0);
         this.level().addFreshEntity(gaeBolg);
         this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        this.gaeBolgThrowTick = 100;
+        this.gaeBolgThrowTick.use();
         this.revealServant();
     }
 
     public void retrieveGaeBolg() {
         this.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FateItems.GAEBOLG.get()));
-        this.gaeBolgThrowTick = 0;
+        this.gaeBolgThrowTick.reset();
     }
 
     @Override

@@ -34,6 +34,10 @@ public class CooldownHolder {
         return this;
     }
 
+    public boolean active() {
+        return !this.offCooldown();
+    }
+
     public boolean offCooldown() {
         return this.cooldown <= 0;
     }
@@ -54,6 +58,12 @@ public class CooldownHolder {
         if (this.entity.level().isClientSide)
             return;
         this.cooldown = this.provider.getInt(this.createContext());
+    }
+
+    public void reset() {
+        if (this.entity.level().isClientSide)
+            return;
+        this.cooldown = 0;
     }
 
     private LootContext createContext() {

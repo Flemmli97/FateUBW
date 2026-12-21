@@ -22,10 +22,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class CaladBolg extends BaseProjectile {
+
+    public static final double RADIUS = 6;
 
     public CaladBolg(EntityType<? extends CaladBolg> type, Level level) {
         super(type, level);
@@ -56,32 +59,32 @@ public class CaladBolg extends BaseProjectile {
         this.doExplosion(result.getLocation().x, result.getLocation().y, result.getLocation().z, null);
     }
 
-    private void doExplosion(double x, double y, double z, Entity hit) {
+    private void doExplosion(double x, double y, double z, @Nullable Entity hit) {
         this.doExplosion(hit);
         this.level().playSound(null, x, y, z, FateSounds.CALAD_BOLG_IMPACT.get(), this.getSoundSource(), 2, 1);
         this.discard();
         S2CScreenShake.sendAround(this, 20, 30, 1.5f);
     }
 
-    protected void doExplosion(Entity hit) {
+    protected void doExplosion(@Nullable Entity hit) {
         float dmg = Utils.magicDamage(this.getOwner()) + CommonConfig.caladBolgDmg;
         if (hit != null)
             hit.hurt(FateDamageTypes.indirect(FateDamageTypes.CALADBOLG, this, this.getOwner()), dmg);
         Vec3 pos = hit != null ? hit.position() : this.position();
-        List<Entity> list = this.level().getEntities(this, new AABB(-6, -6, -6, 6, 6, 6).move(pos));
+        List<Entity> list = this.level().getEntities(this, new AABB(-RADIUS, -RADIUS, -RADIUS, RADIUS, RADIUS, RADIUS).move(pos));
+        final double RAD_SQR = RADIUS * RADIUS;
         for (Entity e : list) {
             double dist;
-            if ((dist = e.distanceToSqr(this)) > 36 || (e != hit && !this.canHit(e)))
+            if ((dist = e.distanceToSqr(this)) > RAD_SQR || (e != hit && !this.canHit(e)))
                 continue;
-            dist -= 8;
-            float dmgPerc = (float) Mth.clamp(1 - (dist / 26f), 0.15f, 1);
+            float dmgPerc = (float) Mth.clamp(1 - (dist / RAD_SQR * 0.8), 0.15f, 1);
             e.hurt(FateDamageTypes.indirect(FateDamageTypes.CALADBOLG, this, this.getOwner()),
                     Utils.randomizeDamage(this.getRandom(), dmg * dmgPerc));
         }
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, pos.x(), pos.y(), pos.z(), 2, 1.0, 0.0, 0.0, 1);
             AdvancedParticleContainer.make(FateParticles.SPHERE_CLOUD.get())
-                    .addData(new ScaleData(0, 6, 8))
+                    .addData(new ScaleData(0, (float) RADIUS, 8))
                     .addData(new ColorData(37 / 255f, 37 / 255f, 188 / 255f, 0.7f))
                     .addData(new ParticleMetaData(30, false, 0))
                     .add(this.level(), null, this.getX(), this.getY(0.5), this.getZ(), true);

@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class EnumaElish extends BaseBeam {
 
-    public static final float RADIUS = 1.5f;
+    public static final float RADIUS = 2.5f;
     public static final float RANGE = 28;
 
     private Vec3 dir, up, side;

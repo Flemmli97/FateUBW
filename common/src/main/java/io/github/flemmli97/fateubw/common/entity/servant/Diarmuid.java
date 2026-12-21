@@ -173,26 +173,26 @@ public class Diarmuid extends BaseServant {
         return AttackBehaviourBuilder.<Diarmuid>create()
                 .start(BehaviourUtils.of(AnimationPlayHolder.<Diarmuid>builder(DUAL_SPEAR_1)
                         .start(DUAL_SPEAR_5, 2, 0.32f, 1, owner -> owner.healthBelow(0.5f))
-                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
+                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 23, entity -> entity.unsealedDuration.offCooldown() ? 0 : 7))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
-                .start(DUAL_SPEAR_2).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
+                .start(DUAL_SPEAR_2).play(BehaviourUtils.cooldownedPlay(true, 15, 23, entity -> entity.unsealedDuration.offCooldown() ? 0 : 7))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
-                .start(DUAL_SPEAR_3).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
+                .start(DUAL_SPEAR_3).play(BehaviourUtils.cooldownedPlay(true, 15, 23, entity -> entity.unsealedDuration.offCooldown() ? 0 : 7))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
                 .start(BehaviourUtils.of(AnimationPlayHolder.<Diarmuid>builder(DUAL_SPEAR_4)
                         .start(DUAL_SPEAR_3, 2, 0.32f, 1, owner -> owner.healthBelow(0.5f))
-                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 23)).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
+                        .build())).play(BehaviourUtils.cooldownedPlay(true, 15, 23, entity -> entity.unsealedDuration.offCooldown() ? 0 : 7))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)).prepareOptional(BehaviourUtils.timedMoveAttack())
                 .end(7)
-                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
+                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 15, 23, entity -> entity.unsealedDuration.offCooldown() ? 0 : 7))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)
                         .closeEnoughDist(BehaviourUtils.closeEnough(12)))
                 .prepareOptional(BehaviourUtils.moveAttack())
                 .end(3)
-                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 15, 23))
+                .start(DUAL_SPEAR_5).play(BehaviourUtils.cooldownedPlay(true, 15, 23, entity -> entity.unsealedDuration.offCooldown() ? 0 : 7))
                 .condition(BehaviourUtils.ifFurtherThan(5))
                 .prepare(new SetWalkTargetToAttackTarget<Diarmuid>().speedMod((owner, target) -> ATTACK_MOVE_SPEED)
                         .closeEnoughDist(BehaviourUtils.closeEnough(12)))
@@ -246,7 +246,7 @@ public class Diarmuid extends BaseServant {
                     }
                 }
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
-                    Vector3f color = !this.unsealedDuration.offCooldown() ? GAE_DEARG_COLOR : SEALED_COLOR;
+                    Vector3f color = this.unsealedDuration.active() ? GAE_DEARG_COLOR : SEALED_COLOR;
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(new EntityWeaponTrailProvider.EntityTrailData(this.getId(), anim.getID(), true, 3, LEFT_TRAIL_END))
                                             .setColor(color.x(), color.y(), color.z(), 0.6f)
@@ -256,7 +256,7 @@ public class Diarmuid extends BaseServant {
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }
                 if (anim.isAt(RIGHT_TRAIL_START)) {
-                    Vector3f color = !this.unsealedDuration.offCooldown() ? GAE_BUIDHE_COLOR : SEALED_COLOR;
+                    Vector3f color = this.unsealedDuration.active() ? GAE_BUIDHE_COLOR : SEALED_COLOR;
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
                                             .setColor(color.x(), color.y(), color.z(), 0.6f)
@@ -301,7 +301,7 @@ public class Diarmuid extends BaseServant {
 
     @Override
     protected void regenMana() {
-        if (!this.unsealedDuration.offCooldown())
+        if (this.unsealedDuration.active())
             return;
         super.regenMana();
     }
@@ -492,7 +492,7 @@ public class Diarmuid extends BaseServant {
     public boolean mobHurtTarget(Entity entity) {
         boolean rightHandAttack = false;
         boolean leftHandAttack = false;
-        if (!this.unsealedDuration.offCooldown()) {
+        if (this.unsealedDuration.active()) {
             rightHandAttack = !this.leftHandAttackFlag;
             leftHandAttack = this.leftHandAttackFlag;
         }
@@ -522,7 +522,7 @@ public class Diarmuid extends BaseServant {
 
     @Override
     public float damageModifier(Entity target) {
-        if (!this.unsealedDuration.offCooldown() && !this.leftHandAttackFlag) {
+        if (this.unsealedDuration.active() && !this.leftHandAttackFlag) {
             return 0.85f;
         }
         return super.damageModifier(target);
@@ -530,7 +530,7 @@ public class Diarmuid extends BaseServant {
 
     @Override
     public void onEntityHit(Entity target, float damage) {
-        if (!this.unsealedDuration.offCooldown() && !this.leftHandAttackFlag) {
+        if (this.unsealedDuration.active() && !this.leftHandAttackFlag) {
             float partial = damage * 0.15f / 0.85f;
             Utils.runWithInvulTimer(this, target, e -> e.hurt(FateDamageTypes.direct(FateDamageTypes.GAE_DEARG, this), partial), 0);
         }

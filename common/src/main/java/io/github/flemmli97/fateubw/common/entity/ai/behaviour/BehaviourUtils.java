@@ -21,6 +21,7 @@ import net.tslat.smartbrainlib.util.BrainUtils;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntBiFunction;
+import java.util.function.ToIntFunction;
 
 public class BehaviourUtils {
 
@@ -28,8 +29,16 @@ public class BehaviourUtils {
         return cooldownedPlay(requireInRange, (s, entity) -> min + entity.getRandom().nextInt(max - min));
     }
 
+    public static <E extends Mob & AnimatedEntity> PlayAnimation<E> cooldownedPlay(boolean requireInRange, int min, int max, ToIntFunction<E> offset) {
+        return cooldownedPlay(requireInRange, (s, entity) -> min + entity.getRandom().nextInt(max - min) - offset.applyAsInt(entity));
+    }
+
     public static <E extends Mob & AnimatedEntity> PlayAnimation<E> cooldownedPlay(Predicate<E> condition, int min, int max) {
         return cooldownedPlay(condition, (s, entity) -> min + entity.getRandom().nextInt(max - min));
+    }
+
+    public static <E extends Mob & AnimatedEntity> PlayAnimation<E> cooldownedPlay(Predicate<E> condition, int min, int max, ToIntFunction<E> offset) {
+        return cooldownedPlay(condition, (s, entity) -> min + entity.getRandom().nextInt(max - min) - offset.applyAsInt(entity));
     }
 
     public static <E extends Mob & AnimatedEntity> PlayAnimation<E> cooldownedPlay(boolean requireInRange, ToIntBiFunction<String, E> cooldownFunc) {

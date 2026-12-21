@@ -23,6 +23,7 @@ import io.github.flemmli97.fateubw.common.entity.misc.StarfishShot;
 import io.github.flemmli97.fateubw.common.entity.misc.ThrownGem;
 import io.github.flemmli97.fateubw.common.entity.misc.ThrownItemEntity;
 import io.github.flemmli97.fateubw.common.entity.misc.WeaponProjectile;
+import io.github.flemmli97.fateubw.common.entity.misc.WeaponProjectileSpawner;
 import io.github.flemmli97.fateubw.common.entity.servant.Artoria;
 import io.github.flemmli97.fateubw.common.entity.servant.Cuchulainn;
 import io.github.flemmli97.fateubw.common.entity.servant.Diarmuid;
@@ -114,6 +115,8 @@ public class FateEntities {
                     .putAttributes(FateAttributes.MAGIC_ATTACK.asHolder(), 13).putAttributes(FateAttributes.MAGIC_RESISTANCE.asHolder(), 10)
                     .putAttributes(Attributes.MOVEMENT_SPEED, 0.26)
                     .putAttributes(FateAttributes.COMBAT_REGEN.asHolder(), 1).putAttributes(FateAttributes.PASSIVE_REGEN.asHolder(), 10)
+                    .withConfigData(ServantExtraData.BATTLE_CONTINUE_COOLDOWN)
+                    .withConfigData(ServantExtraData.BATTLE_CONTINUE_DURATION)
                     .npCost(50));
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<Diarmuid>> DIARMUID_LANCER = regServant("diarmuid_ua_duibhne_lancer", "Gae Dearg/Buidhe", EntityType.Builder.of(Diarmuid::new, MobCategory.MISC)
                     .vehicleAttachment(new Vec3(0, 12 / 16d, 0)),
@@ -279,6 +282,7 @@ public class FateEntities {
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<ProjectileBlockingItemEntity>> PROJECTILE_BLOCKING_ENTITY = reg("projectile_blocking_entity", EntityType.Builder.<ProjectileBlockingItemEntity>of(ProjectileBlockingItemEntity::new, MobCategory.MISC).sized(0.25F, 0.25F));
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<SpearProjectile>> SPEAR = reg("spear", EntityType.Builder.<SpearProjectile>of(SpearProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F));
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<ReturningItemProjectile>> RETURNING_ITEM = reg("returning_item", EntityType.Builder.<ReturningItemProjectile>of(ReturningItemProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F));
+    public static final RegistryEntrySupplier<EntityType<?>, EntityType<WeaponProjectileSpawner>> WEAPON_PROJECTILE_SPAWNER = reg("weapon_projectile_spawner", EntityType.Builder.<WeaponProjectileSpawner>of(WeaponProjectileSpawner::new, MobCategory.MISC).sized(0.01f, 0.01f).noSummon().clientTrackingRange(4));
 
     public static final RegistryEntrySupplier<EntityType<?>, EntityType<LesserMonster>> LESSER_MONSTER = regWithEgg("starfish_monster", EntityType.Builder.of(LesserMonster::new, MobCategory.MONSTER)
                     .clientTrackingRange(8).sized(0.6f, 1.5f),

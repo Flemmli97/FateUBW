@@ -2,7 +2,6 @@ package io.github.flemmli97.fateubw.common.entity.misc;
 
 import com.mojang.datafixers.util.Pair;
 import io.github.flemmli97.fateubw.common.config.CommonConfig;
-import io.github.flemmli97.fateubw.common.config.value.weapons.WeaponList;
 import io.github.flemmli97.fateubw.common.entity.utils.EntityTrailHandler;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.provider.ParticlePositionProvider;
@@ -53,6 +52,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class WeaponProjectile extends BaseProjectile {
 
@@ -81,7 +81,7 @@ public class WeaponProjectile extends BaseProjectile {
 
     public WeaponProjectile(Level level, LivingEntity shootingEntity) {
         super(FateEntities.BABYLON.get(), level, shootingEntity);
-        this.entityData.set(SHOOT_TIME, this.random.nextInt(15) + 15);
+        this.entityData.set(SHOOT_TIME, 15 + this.random.nextInt(15));
     }
 
     public WeaponProjectile(Level level, LivingEntity shootingEntity, Function<WeaponProjectile, TargetPosition> target) {
@@ -98,6 +98,10 @@ public class WeaponProjectile extends BaseProjectile {
         builder.define(DESPAWN, false);
         builder.define(GROUND, BlockPos.ZERO);
         builder.define(TYPE_DATA, 0);
+    }
+
+    public void shootIn(int delay) {
+        this.entityData.set(SHOOT_TIME, delay);
     }
 
     @Override
@@ -324,16 +328,34 @@ public class WeaponProjectile extends BaseProjectile {
     }
 
     public static void spawnWeapons(LivingEntity thrower, @Nullable LivingEntity target, int amount, int range, Type type) {
-        for (Vec3 offset : Utils.randomSidedPositions(thrower, amount, range)) {
-            WeaponProjectile weapon = new WeaponProjectile(thrower.level(), thrower, target != null ? forTarget(target) : null);
-            weapon.setType(type);
-            // Initial rotation is based of the delta. don't want to dig into where its exactly handled so this will do
-            weapon.setPos(offset.x, offset.y + thrower.getBbHeight() * 0.5, offset.z);
-            Vec3 dir = Vec3.directionFromRotation(0, thrower.getViewYRot(1));
-            weapon.shoot(dir.x(), dir.y(), dir.z(), 0.02F, 0);
-            weapon.setWeapon(WeaponList.getRandomWeapon(thrower));
-            weapon.level().addFreshEntity(weapon);
+        WeaponProjectileSpawner spawner = new WeaponProjectileSpawner(thrower.level(), thrower)
+                .batch(3, 2)
+                .positions(Utils.randomSidedPositions(thrower, amount, range, false)
+                        .stream().map(p -> Pair.<Vec3, Supplier<Vec3>>of(p.add(0, thrower.getBbHeight() * 0.5, 0),
+                                () -> Vec3.directionFromRotation(0, thrower.getViewYRot(1)))).toList(), false)
+                .setProjectileType(type)
+                .setTarget(target);
+        thrower.level().addFreshEntity(spawner);
+    }
+
+    public static void spawnWeaponsInFront(LivingEntity thrower, @Nullable LivingEntity target, Type type) {
+        Vec3 hor = thrower.calculateViewVector(0, thrower.getViewYRot(1) - 90);
+        List<Vec3> pos = new ArrayList<>();
+        for (double x = -4; x < 4; x += 0.5) {
+            for (double y = 0; y < 3; y += 0.5) {
+                pos.add(hor.scale(x).add(0, y, 0));
+            }
         }
+        Vec3 look = thrower.calculateViewVector(0, thrower.getViewYRot(1));
+        WeaponProjectileSpawner spawner = new WeaponProjectileSpawner(thrower.level(), thrower)
+                .batch(3, 2)
+                .positions(pos
+                        .stream().map(p -> Pair.<Vec3, Supplier<Vec3>>of(p.add(look.x(), thrower.getBbHeight() * 0.5, look.z()),
+                                () -> Vec3.directionFromRotation(0, thrower.getViewYRot(1)))).toList(), true)
+                .setProjectileType(type)
+                .setTarget(target)
+                .maxTicks(20);
+        thrower.level().addFreshEntity(spawner);
     }
 
     public static void spawnWeaponsAround(LivingEntity thrower, @Nullable LivingEntity target, int amount, int range, Type type) {
@@ -363,22 +385,24 @@ public class WeaponProjectile extends BaseProjectile {
                     break;
             }
         }
-        for (Pair<Float, Float> offset : angles) {
-            if (offset == null)
-                continue;
-            WeaponProjectile weapon = new WeaponProjectile(thrower.level(), thrower, target == null ? proj -> TargetPosition.of(targetPos) : forTarget(target));
-            weapon.setType(type);
-            // Initial rotation is based of the delta. don't want to dig into where its exactly handled so this will do
-            Vec3 dir = Vec3.directionFromRotation(-offset.getSecond(), offset.getFirst());
-            Vec3 area = targetPos.add(dir.scale(range));
-            weapon.setPos(area.x, area.y, area.z);
-            weapon.shoot(-dir.x(), -dir.y(), -dir.z(), 0.02F, 0);
-            weapon.setWeapon(WeaponList.getRandomWeapon(thrower));
-            weapon.level().addFreshEntity(weapon);
-        }
+        int spawnRange = range;
+        WeaponProjectileSpawner spawner = new WeaponProjectileSpawner(thrower.level(), thrower)
+                .batch(3, 2)
+                .positions(angles
+                        .stream().map(p -> {
+                            Vec3 dir = Vec3.directionFromRotation(-p.getSecond(), p.getFirst());
+                            return Pair.<Vec3, Supplier<Vec3>>of(
+                                    dir.scale(spawnRange),
+                                    () -> dir.scale(-1));
+                        }).toList(), false)
+                .setProjectileType(type)
+                .setTarget(target)
+                .fixedPosition();
+        spawner.setPos(targetPos);
+        thrower.level().addFreshEntity(spawner);
     }
 
-    private static Function<WeaponProjectile, TargetPosition> forTarget(LivingEntity target) {
+    public static Function<WeaponProjectile, TargetPosition> forTarget(LivingEntity target) {
         return projectile -> {
             // Roughly predict position
             double distSqr = target.position().subtract(projectile.position()).length();

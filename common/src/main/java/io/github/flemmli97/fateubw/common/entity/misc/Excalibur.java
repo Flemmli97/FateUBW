@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Excalibur extends BaseBeam {
 
-    public static final float RADIUS = 1.8f;
+    public static final float RADIUS = 2.8f;
     public static final float RANGE = 24;
 
     private Vec3 dir, up, side;

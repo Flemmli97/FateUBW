@@ -226,7 +226,7 @@ public class EnkiduChains extends BaseProjectile implements SyncedMobDataHandler
             if (this.getOwner() instanceof LivingEntity entity)
                 hurt = Utils.runWithInvulTimer(entity, result.getEntity(),
                         target -> target.hurt(this.damageSources().mobProjectile(this, entity),
-                                Utils.randomizeDamage(this.getRandom(), (float) entity.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5f)), 2);
+                                Utils.randomizeDamage(this.getRandom(), (float) entity.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.3f)), 0);
             if (!hurt)
                 return false;
             this.moveEntity();
