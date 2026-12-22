@@ -33,6 +33,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -214,9 +215,9 @@ public class Cuchulainn extends BaseServant {
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(102 / 255f, 3 / 255f, 3 / 255f, 0.6f)
-                                            .setColor2(102 / 255f, 3 / 255f, 3 / 255f, 0.2f)
-                                            .setType(TrailInfo.Visual.TEXTURE, 0)
+                                            .setColor(102 / 255f, 3 / 255f, 3 / 255f, 0.8f)
+                                            .setColor2(102 / 255f, 3 / 255f, 3 / 255f, 0.1f)
+                                            .setType(TrailInfo.Visual.TEXTURE, 1)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }
@@ -410,7 +411,7 @@ public class Cuchulainn extends BaseServant {
         super.actuallyHurt(damageSource, damageAmount);
         if (this.battleContinueDuration.active()) {
             this.setHealth(0.0001f);
-        } else if (this.getHealth() <= 0 && this.battleContinueCooldown.offCooldown()) {
+        } else if (this.getHealth() <= 0 && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && this.battleContinueCooldown.offCooldown()) {
             this.getAnimationHandler().setAnimation(DEATH_CONTINUE);
             this.setHealth(0.0001f);
             this.battleContinueCooldown.use();

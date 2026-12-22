@@ -168,7 +168,7 @@ public class GaeBolg extends BaseProjectile {
         if (this.level() instanceof ServerLevel) {
             AdvancedParticleContainer.make(FateParticles.SPHERE_CLOUD.get())
                     .addData(new ScaleData(0, (float) RADIUS, 4))
-                    .addData(new ColorData(181 / 255f, 35 / 255f, 35 / 255f, 0.7f))
+                    .addData(new ColorData(111 / 255f, 3 / 255f, 3 / 255f, 0.7f))
                     .addData(new ParticleMetaData(30, false, 0))
                     .add(this.level(), null, this.getX(), this.getY(0.5), this.getZ(), true);
         }

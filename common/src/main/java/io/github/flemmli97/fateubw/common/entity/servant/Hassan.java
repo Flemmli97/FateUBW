@@ -202,8 +202,8 @@ public class Hassan extends BaseServant {
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(68 / 255f, 68 / 255f, 68 / 255f, 0.6f)
-                                            .setColor2(68 / 255f, 68 / 255f, 68 / 255f, 0.2f)
+                                            .setColor(35 / 255f, 35 / 255f, 35 / 255f, 1)
+                                            .setColor2(35 / 255f, 35 / 255f, 35 / 255f, 0.1f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);

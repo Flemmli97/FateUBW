@@ -254,8 +254,8 @@ public class Nero extends BaseServant {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(new EntityWeaponTrailProvider.EntityTrailData(this.getId(), anim.getID(), false, 4,
                                                     anim.isAt(SWING_2_START) ? SWING_2_END : EntityWeaponTrailProvider.TRAIL_END))
-                                            .setColor(230 / 255f, 36 / 255f, 15 / 255f, 0.6f)
-                                            .setColor2(69 / 255f, 5 / 255f, 1 / 255f, 0.2f)
+                                            .setColor(230 / 255f, 36 / 255f, 15 / 255f, 0.7f)
+                                            .setColor2(15 / 255f, 15 / 255f, 15 / 255f, 0.2f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);

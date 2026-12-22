@@ -194,8 +194,8 @@ public class Sasaki extends BaseServant {
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(37 / 255f, 37 / 255f, 88 / 255f, 0.4f)
-                                            .setColor2(181 / 255f, 189 / 255f, 206 / 255f, 0.1f)
+                                            .setColor(88 / 255f, 66 / 255f, 129 / 255f, 0.9f)
+                                            .setColor2(235 / 255f, 235 / 255f, 235 / 255f, 0.1f)
                                             .setWidth(1)
                                             .setWidth2(1)
                                             .setType(TrailInfo.Visual.TEXTURE, 3)
@@ -296,11 +296,11 @@ public class Sasaki extends BaseServant {
             Vec3 normal = baseNormal.zRot(angle).yRot(yRot);
             AdvancedParticleContainer.make(new TrailParticleData(FateParticles.TRAIL.get(),
                             TrailInfo.builder(new ParticlePositionProvider.ParticlePositionData(normal, duration))
-                                    .setColor(72 / 255f, 13 / 255f, 161 / 255f, 0.7f)
-                                    .setColor2(146 / 255f, 105 / 255f, 207 / 255f, 0.4f)
+                                    .setColor(155 / 255f, 91 / 255f, 216 / 255f, 0.8f)
+                                    .setColor2(155 / 255f, 91 / 255f, 216 / 255f, 0.3f)
                                     .setWidth(0.4f)
                                     .setWidth2(0.2f)
-                                    .setType(TrailInfo.Visual.TEXTURE, 0)
+                                    .setType(TrailInfo.Visual.TEXTURE, 2)
                                     .build()))
                     .addData(new MotionData(dir, true, false))
                     .addData(new SinMotionData(sweer, duration * 0.85f, duration, true))

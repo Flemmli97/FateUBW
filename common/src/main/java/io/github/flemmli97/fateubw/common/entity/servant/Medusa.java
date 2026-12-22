@@ -258,8 +258,8 @@ public class Medusa extends BaseServant implements OnProjectileHit {
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(80 / 255f, 80 / 255f, 80 / 255f, 0.6f)
-                                            .setColor2(80 / 255f, 80 / 255f, 80 / 255f, 0.2f)
+                                            .setColor(80 / 255f, 80 / 255f, 80 / 255f, 1)
+                                            .setColor2(80 / 255f, 80 / 255f, 80 / 255f, 0.1f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);

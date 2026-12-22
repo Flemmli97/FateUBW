@@ -134,6 +134,7 @@ public class ClientRegister {
         consumer.register(FateEntities.PROJECTILE_BLOCKING_ENTITY.get(), RenderProjectileBlockingEntity::new);
         consumer.register(FateEntities.SPEAR.get(), RenderSpearProjectile::new);
         consumer.register(FateEntities.RETURNING_ITEM.get(), RenderReturningItem::new);
+        consumer.register(FateEntities.WEAPON_PROJECTILE_SPAWNER.get(), EmptyRender::new);
 
         consumer.register(FateEntities.LESSER_MONSTER.get(), RenderStarfish::new);
         consumer.register(FateEntities.HASSAN_COPY.get(), RenderHassanCopy::new);

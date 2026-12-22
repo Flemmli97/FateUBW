@@ -85,12 +85,12 @@ public class CaladBolg extends BaseProjectile {
             serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, pos.x(), pos.y(), pos.z(), 2, 1.0, 0.0, 0.0, 1);
             AdvancedParticleContainer.make(FateParticles.SPHERE_CLOUD.get())
                     .addData(new ScaleData(0, (float) RADIUS, 8))
-                    .addData(new ColorData(37 / 255f, 37 / 255f, 188 / 255f, 0.7f))
+                    .addData(new ColorData(25 / 255f, 25 / 255f, 130 / 255f, 0.8f))
                     .addData(new ParticleMetaData(30, false, 0))
                     .add(this.level(), null, this.getX(), this.getY(0.5), this.getZ(), true);
             AdvancedParticleContainer.make(FateParticles.SPHERE_CLOUD.get())
                     .addData(new ScaleData(0, 6, 8))
-                    .addData(new ColorData(205 / 255f, 60 / 255f, 81 / 255f, 0.2f))
+                    .addData(new ColorData(134 / 255f, 26 / 255f, 26 / 255f, 0.2f))
                     .addData(new ParticleMetaData(30, false, 0))
                     .add(this.level(), null, this.getX(), this.getY(0.5), this.getZ(), true);
         }

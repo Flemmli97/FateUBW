@@ -256,8 +256,8 @@ public class Heracles extends BaseServant {
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(60 / 255f, 62 / 255f, 49 / 255f, 0.6f)
-                                            .setColor2(60 / 255f, 62 / 255f, 49 / 255f, 0.2f)
+                                            .setColor(60 / 255f, 62 / 255f, 49 / 255f, 1)
+                                            .setColor2(60 / 255f, 62 / 255f, 49 / 255f, 0.1f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
@@ -291,6 +291,11 @@ public class Heracles extends BaseServant {
     @Override
     public boolean isAlive() {
         return super.isAlive() && (this.getAnimationHandler() == null || !this.getAnimationHandler().isCurrent(FAKE_DEATH));
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return this.isDeadOrDying() || this.getAnimationHandler().isCurrent(FAKE_DEATH);
     }
 
     @Override

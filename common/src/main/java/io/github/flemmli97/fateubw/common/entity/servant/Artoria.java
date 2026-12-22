@@ -67,6 +67,7 @@ import net.tslat.smartbrainlib.api.core.behaviour.ExtendedBehaviour;
 import net.tslat.smartbrainlib.api.core.behaviour.SequentialBehaviour;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.path.SetWalkTargetToAttackTarget;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -261,10 +262,13 @@ public class Artoria extends BaseServant {
             AnimationState anim = this.getAnimationHandler().getAnimation();
             if (anim != null) {
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
+                    Vector4f color = new Vector4f(163 / 255f, 201 / 255f, 210 / 255f, 0.7f);
+                    if (this.getMainHandItem().is(FateItems.EXCALIBUR.get()))
+                        color = new Vector4f(231 / 255f, 204 / 255f, 0 / 255f, 1f);
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(221 / 255f, 199 / 255f, 34 / 255f, 0.6f)
-                                            .setColor2(255 / 255f, 230 / 255f, 131 / 255f, 0.2f)
+                                            .setColor(color.x(), color.y(), color.z(), color.w())
+                                            .setColor2(color.x(), color.y(), color.z(), 0.1f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);

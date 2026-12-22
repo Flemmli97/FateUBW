@@ -188,16 +188,6 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
         if (!this.level().isClientSide) {
             this.heldEquipmentHandler.setInUse(this.getAnimationHandler().isCurrent(EA) || this.healthBelow(0.5f));
             this.hitChains.removeIf(chains -> !chains.isAlive());
-        } else {
-            for (int i = 0; i < 16; i++) {
-                double scale = this.random.nextDouble() * 5;
-                float width = (float) (this.getBbWidth() * 2 * (Math.sqrt(scale * 0.5) + 0.1) + this.getRandom().nextDouble() * 0.6 - 0.2);
-                this.level().addParticle(new SwirlingCylinderData(FateParticles.SWIRLING_CYLINDER.get(),
-                                width, width, 0.25f,
-                                1, 0, 0, 0.6f,
-                                1, 0, 0, 0.6f, 12, false),
-                        this.getX(), this.getY(scale), this.getZ(), 0, 0, 0);
-            }
         }
     }
 

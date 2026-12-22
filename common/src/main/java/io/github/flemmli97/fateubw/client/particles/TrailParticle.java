@@ -143,7 +143,7 @@ public class TrailParticle extends TextureSheetParticle {
         public BufferBuilder begin(Tesselator tesselator, TextureManager textureManager) {
             RenderSystem.depthMask(true);
             RenderSystem.disableCull();
-            RenderSystem.setShader(FateRenders::getParticleColorAddShaderInstance);
+            RenderSystem.setShader(FateRenders::getParticleColorizeShaderInstance);
             RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();

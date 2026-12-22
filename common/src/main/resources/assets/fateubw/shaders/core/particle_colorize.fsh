@@ -15,23 +15,24 @@ in vec4 vertexColor;
 
 out vec4 fragColor;
 
-// https://gist.github.com/983/e170a24ae8eba2cd174f
-vec3 rgb2hsv(vec3 c)
-{
-  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
-  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
-  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
-
-  float d = q.x - min(q.w, q.y);
-  float e = 1.0e-10;
-  return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
-}
-
-vec3 hsv2rgb(vec3 c)
-{
-  vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
-  vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
-  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+vec3 rgb2hsl(vec3 c) {
+    float maxC = max(max(c.r, c.g), c.b);
+    float minC = min(min(c.r, c.g), c.b);
+    float h = 0.0;
+    float s = 0.0;
+    float l = (maxC + minC) * 0.5;
+    if (maxC != minC) {
+        float d = maxC - minC;
+        s = d / (1 - abs(2 * l - 1));
+        if (maxC == c.r)
+            h = (c.g - c.b) / d + (c.g < c.b ? 6.0 : 0.0);
+        else if (maxC == c.g)
+            h = (c.b - c.r) / d + 2.0;
+        else
+            h = (c.r - c.g) / d + 4.0;
+        h /= 6.0;
+    }
+    return vec3(h, s, l);
 }
 
 // Luminance according to ITU-R BT.709-6
@@ -39,8 +40,7 @@ float luminance(vec3 color) {
   return 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
 }
 
-float hsl_value(float n1, float n2, float hue)
-{
+float hsl_value(float n1, float n2, float hue) {
   if (hue > 6.0)
     hue -= 6.0;
   else if (hue < 0.0)
@@ -76,9 +76,15 @@ vec3 hsl_lin_linear_rgb(vec3 hsl) {
 // Implementing https://github.com/GNOME/gimp/blob/master/app/operations/gimpoperationcolorize.c
 vec4 colorize(vec4 tex, vec4 color) {
   float lum = luminance(tex.rgb);
-  vec3 color_hsv = rgb2hsv(color.rgb);
-  color_hsv[2] = lum;
-  vec3 rgb_out = hsl_lin_linear_rgb(color_hsv);
+  vec3 color_hsl = rgb2hsl(color.rgb);
+  float lightness = color_hsl[2] * 2.0 - 1.0;
+  if (lightness > 0.0) {
+      lum = lum * (1.0 - lightness) + lightness;
+  } else if (lightness < 0.0) {
+      lum = lum * (lightness + 1.0);
+  }
+  color_hsl[2] = lum;
+  vec3 rgb_out = hsl_lin_linear_rgb(color_hsl);
   tex.rgb = rgb_out;
   return tex;
 }

@@ -227,8 +227,8 @@ public class Iskander extends BaseServant {
                 if (anim.isAt(EntityWeaponTrailProvider.TRAIL_START)) {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(215 / 255f, 183 / 255f, 147 / 255f, 0.6f)
-                                            .setColor2(215 / 255f, 183 / 255f, 147 / 255f, 0.2f)
+                                            .setColor(215 / 255f, 183 / 255f, 147 / 255f, 0.8f)
+                                            .setColor2(215 / 255f, 183 / 255f, 147 / 255f, 0.1f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);

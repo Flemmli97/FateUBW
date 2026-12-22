@@ -111,9 +111,9 @@ public class Diarmuid extends BaseServant {
 
     public static final TypedResource<Vec3> BLINK_TARGET = new TypedResource<>(Fate.modRes("blink_target"));
 
-    private static final Vector3f SEALED_COLOR = new Vector3f(135 / 255f, 25 / 255f, 164 / 255f);
-    private static final Vector3f GAE_DEARG_COLOR = new Vector3f(186 / 255f, 138 / 255f, 16 / 255f);
-    private static final Vector3f GAE_BUIDHE_COLOR = new Vector3f(154 / 255f, 15 / 255f, 30 / 255f);
+    private static final Vector3f SEALED_COLOR = new Vector3f(70 / 255f, 5 / 255f, 90 / 255f);
+    private static final Vector3f GAE_DEARG_COLOR = new Vector3f(193 / 255f, 169 / 255f, 16 / 255f);
+    private static final Vector3f GAE_BUIDHE_COLOR = new Vector3f(135 / 255f, 19 / 255f, 29 / 255f);
 
     private final AnimationHandler<Diarmuid> animationHandler = new AnimationHandler<>(this, ANIMS).withChangeListener(anim -> {
         if (!this.level().isClientSide()) {
@@ -249,9 +249,9 @@ public class Diarmuid extends BaseServant {
                     Vector3f color = this.unsealedDuration.active() ? GAE_DEARG_COLOR : SEALED_COLOR;
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(new EntityWeaponTrailProvider.EntityTrailData(this.getId(), anim.getID(), true, 3, LEFT_TRAIL_END))
-                                            .setColor(color.x(), color.y(), color.z(), 0.6f)
-                                            .setColor2(color.x(), color.y(), color.z(), 0.2f)
-                                            .setType(TrailInfo.Visual.TEXTURE, 0)
+                                            .setColor(color.x(), color.y(), color.z(), 0.8f)
+                                            .setColor2(color.x(), color.y(), color.z(), 0.1f)
+                                            .setType(TrailInfo.Visual.TEXTURE, 1)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }
@@ -259,9 +259,9 @@ public class Diarmuid extends BaseServant {
                     Vector3f color = this.unsealedDuration.active() ? GAE_BUIDHE_COLOR : SEALED_COLOR;
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(EntityWeaponTrailProvider.EntityTrailData.create(this, anim.getID(), false))
-                                            .setColor(color.x(), color.y(), color.z(), 0.6f)
-                                            .setColor2(color.x(), color.y(), color.z(), 0.2f)
-                                            .setType(TrailInfo.Visual.TEXTURE, 0)
+                                            .setColor(color.x(), color.y(), color.z(), 0.8f)
+                                            .setColor2(color.x(), color.y(), color.z(), 0.1f)
+                                            .setType(TrailInfo.Visual.TEXTURE, 1)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }

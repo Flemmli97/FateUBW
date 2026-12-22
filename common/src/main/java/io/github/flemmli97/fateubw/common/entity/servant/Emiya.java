@@ -321,8 +321,8 @@ public class Emiya extends BaseServant {
                 if (anim.isAt(LEFT_TRAIL_START)) {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(new EntityWeaponTrailProvider.EntityTrailData(this.getId(), anim.getID(), true, 4, LEFT_TRAIL_END))
-                                            .setColor(75 / 255f, 75 / 255f, 75 / 255f, 0.6f)
-                                            .setColor2(75 / 255f, 75 / 255f, 75 / 255f, 0.2f)
+                                            .setColor(10 / 255f, 10 / 255f, 10 / 255f, 1)
+                                            .setColor2(10 / 255f, 10 / 255f, 10 / 255f, 0.1f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
@@ -330,8 +330,8 @@ public class Emiya extends BaseServant {
                 if (anim.isAt(RIGHT_TRAIL_START)) {
                     this.level().addParticle(new TrailParticleData(FateParticles.TRAIL.get(),
                                     TrailInfo.builder(new EntityWeaponTrailProvider.EntityTrailData(this.getId(), anim.getID(), false, 4, RIGHT_TRAIL_END))
-                                            .setColor(10 / 255f, 10 / 255f, 10 / 255f, 0.6f)
-                                            .setColor2(10 / 255f, 10 / 255f, 10 / 255f, 0.2f)
+                                            .setColor(175 / 255f, 175 / 255f, 175 / 255f, 0.7f)
+                                            .setColor2(175 / 255f, 175 / 255f, 175 / 255f, 0.1f)
                                             .setType(TrailInfo.Visual.TEXTURE, 0)
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);

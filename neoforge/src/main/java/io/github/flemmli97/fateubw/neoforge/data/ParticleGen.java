@@ -18,7 +18,7 @@ public class ParticleGen extends ParticleDescriptionProvider {
     @Override
     public void addDescriptions() {
         this.spriteSet(FateParticles.LIGHT.get());
-        this.spriteSet(FateParticles.TRAIL.get(), 5);
+        this.spriteSet(FateParticles.TRAIL.get(), 4);
         this.spriteSet(FateParticles.RING.get());
         this.spriteSet(FateParticles.FLASH.get());
         this.spriteSet(FateParticles.MAGIC_CIRCLE_1.get());
