@@ -10,6 +10,10 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
 /**
  * Entities able to participate in a grailwar should implement this in case you want to run your own entity version.
  * <p>
@@ -42,7 +46,7 @@ public interface ServantLike<T extends Mob & ServantLike<T>> extends OwnableEnti
      * Additional commands the player can give.
      * One example would be commanding medea to place a magic circle
      */
-    default String[] specialCommands() {
+    default Map<String, Optional<BooleanSupplier>> specialCommands() {
         return null;
     }
 

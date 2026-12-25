@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -21,7 +22,7 @@ import org.joml.Vector4f;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ServantRenderer<T extends BaseServant, M extends ServantModel<T>> extends LivingEntityRenderer<T, ServantModel<T>> implements TrailPoseGetter {
+public class ServantRenderer<T extends BaseServant, M extends ServantModel<T>> extends LivingEntityRenderer<T, M> implements TrailPoseGetter {
 
     private final Map<String, ResourceLocation> variants = new HashMap<>();
     private final ResourceLocation texture;
@@ -31,13 +32,18 @@ public class ServantRenderer<T extends BaseServant, M extends ServantModel<T>> e
      */
     private PoseStack modelStack;
 
-    public ServantRenderer(EntityRendererProvider.Context ctx, M model, ResourceLocation texture, float shadow) {
+    @SafeVarargs
+    public ServantRenderer(EntityRendererProvider.Context ctx, M model, ResourceLocation texture, float shadow,
+                           LayerFactory<T, M>... layers) {
         super(ctx, model, shadow);
         this.texture = texture;
         this.addLayer(new ServantItemRender<>(this, ctx.getItemInHandRenderer()));
         this.addLayer(new CustomHeadLayer<>(this, ctx.getModelSet(), ctx.getItemInHandRenderer()));
         this.addLayer(new ItemTrailLayer<>(this));
         this.addLayer(new TranslucentPartsRender<>(this, texture));
+        for (LayerFactory<T, M> layer : layers) {
+            this.addLayer(layer.create(this));
+        }
     }
 
     @Override
@@ -80,5 +86,9 @@ public class ServantRenderer<T extends BaseServant, M extends ServantModel<T>> e
     @Override
     public PoseStack getModelStack() {
         return this.modelStack;
+    }
+
+    public interface LayerFactory<T extends BaseServant, M extends ServantModel<T>> {
+        RenderLayer<T, M> create(ServantRenderer<T, M> renderer);
     }
 }

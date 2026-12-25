@@ -11,6 +11,7 @@
     "CrossbowAccessor",
     "EnchantmentHelperMixin",
     "EntityMixin",
+    "MobMixin",
     "PathFinderMixin",
     "PathNavigationMixin",
     "ProjectileAccessor",

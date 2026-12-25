@@ -6,6 +6,7 @@ import io.github.flemmli97.fateubw.common.entity.utils.OnProjectileHit;
 import io.github.flemmli97.fateubw.common.registry.FateEntities;
 import io.github.flemmli97.fateubw.common.registry.FateParticles;
 import io.github.flemmli97.fateubw.common.registry.FateSounds;
+import io.github.flemmli97.fateubw.common.utils.CombatUtils;
 import io.github.flemmli97.fateubw.common.utils.Utils;
 import io.github.flemmli97.tenshilib.common.entity.ai.TargetPosition;
 import io.github.flemmli97.tenshilib.common.entity.data.SyncedDataContainer;
@@ -138,16 +139,7 @@ public class EnkiduChains extends BaseProjectile implements SyncedMobDataHandler
                 if (!this.hookedEntity.isAlive() || this.hitTimer > this.chainHold()) {
                     this.discard();
                 } else {
-                    if (this.hookedEntity instanceof Player player) {
-                        if (!player.getAbilities().invulnerable) {
-                            player.setDeltaMovement(Vec3.ZERO);
-                            player.teleportTo(this.hookedEntityPosition.x(), this.hookedEntityPosition.y(), this.hookedEntityPosition.z());
-                            player.hurtMarked = true;
-                        }
-                    } else {
-                        this.hookedEntity.setPos(this.hookedEntityPosition);
-                        this.hookedEntity.setDeltaMovement(Vec3.ZERO);
-                    }
+                    CombatUtils.fixatePositionAt(this.hookedEntity, this.hookedEntityPosition);
                 }
             }
             if (this.tickCount < 4) {

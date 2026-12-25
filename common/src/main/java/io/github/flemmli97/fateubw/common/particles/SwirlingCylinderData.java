@@ -26,7 +26,7 @@ public class SwirlingCylinderData implements ParticleOptions {
                         Codec.INT.fieldOf("duration").forGetter(SwirlingCylinderData::duration),
                         Codec.BOOL.fieldOf("base").forGetter(SwirlingCylinderData::base))
                 .apply(builder, ((width1, width2, height, r1, b1, g1, a1, r2, b2, g2, a2, duration, base) ->
-                        new SwirlingCylinderData(type, width1, width1, height, r1, b1, g1, a1, r2, b2, g2, a2, duration, base))));
+                        new SwirlingCylinderData(type, width1, width2, height, r1, b1, g1, a1, r2, b2, g2, a2, duration, base))));
     }
 
     public static StreamCodec<RegistryFriendlyByteBuf, SwirlingCylinderData> streamCodec(ParticleType<SwirlingCylinderData> type) {

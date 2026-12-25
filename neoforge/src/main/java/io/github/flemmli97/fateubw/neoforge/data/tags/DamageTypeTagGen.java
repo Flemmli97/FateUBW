@@ -34,8 +34,10 @@ public class DamageTypeTagGen extends TagsProvider<DamageType> {
                 DamageTypeTags.BYPASSES_SHIELD, DamageTypeTags.NO_KNOCKBACK);
         this.tag(FateDamageTypes.WEAPON_PROJECTILE, DamageTypeTags.IS_PROJECTILE, DamageTypeTags.NO_KNOCKBACK);
         this.tag(FateDamageTypes.THROWN_ITEM, DamageTypeTags.IS_PROJECTILE);
-        this.tag(FateDamageTypes.GAE_BOLG, DamageTypeTags.BYPASSES_ARMOR, DamageTypeTags.BYPASSES_SHIELD,
-                DamageTypeTags.BYPASSES_SHIELD, FateTags.DamageTypes.IS_MAGIC);
+        this.tag(FateDamageTypes.GAE_BOLG, DamageTypeTags.BYPASSES_ARMOR, DamageTypeTags.BYPASSES_SHIELD
+                , FateTags.DamageTypes.IS_MAGIC);
+        this.tag(FateDamageTypes.GAE_BOLG_PIERCE, DamageTypeTags.BYPASSES_ARMOR, DamageTypeTags.BYPASSES_SHIELD,
+                DamageTypeTags.BYPASSES_EFFECTS, DamageTypeTags.BYPASSES_RESISTANCE, FateTags.DamageTypes.IS_MAGIC);
         this.tag(FateDamageTypes.CALADBOLG, DamageTypeTags.IS_EXPLOSION, DamageTypeTags.BYPASSES_ARMOR,
                 DamageTypeTags.BYPASSES_SHIELD, FateTags.DamageTypes.IS_MAGIC);
         this.tag(FateDamageTypes.ARCHER_NORMAL, DamageTypeTags.IS_PROJECTILE);
@@ -53,6 +55,7 @@ public class DamageTypeTagGen extends TagsProvider<DamageType> {
                 .add(FateDamageTypes.EXCALIBUR)
                 .add(FateDamageTypes.ENUMA_ELISH)
                 .add(FateDamageTypes.GAE_BOLG)
+                .add(FateDamageTypes.GAE_BOLG_PIERCE)
                 .add(FateDamageTypes.TSUBAME)
                 .add(FateDamageTypes.GAE_DEARG)
                 .add(FateDamageTypes.AESTUS_DOMUS);

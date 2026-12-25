@@ -4,6 +4,7 @@ import io.github.flemmli97.fateubw.common.config.CommonConfig;
 import io.github.flemmli97.fateubw.common.entity.servant.Cuchulainn;
 import io.github.flemmli97.fateubw.common.entity.utils.EntityTrailHandler;
 import io.github.flemmli97.fateubw.common.network.S2CScreenShake;
+import io.github.flemmli97.fateubw.common.particles.StaticFacingParticleData;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.provider.ParticlePositionProvider;
 import io.github.flemmli97.fateubw.common.registry.FateDamageTypes;
@@ -43,7 +44,7 @@ public class GaeBolg extends BaseProjectile {
     private static final TrailInfo INFO = TrailInfo.builder(new ParticlePositionProvider.ParticlePositionData(0))
             .setColor(121 / 255f, 15 / 255f, 15 / 255f, 0.5f)
             .setColor2(121 / 255f, 15 / 255f, 15 / 255f, 0.3f)
-            .setWidth(0.07f)
+            .setWidth(0.15f)
             .setWidth2(0.005f)
             .setInterpolation(1)
             .build();
@@ -78,6 +79,13 @@ public class GaeBolg extends BaseProjectile {
                 if (this.tickCount % changeFreq == 0) {
                     this.homeTarget(dist);
                 }
+            }
+            if (this.tickCount < 10 && this.tickCount % 3 == 1) {
+                AdvancedParticleContainer.make(new StaticFacingParticleData(FateParticles.RING.get(), -this.getViewYRot(1), -this.getViewXRot(1)))
+                        .addData(new ColorData(120 / 255f, 5 / 255f, 5 / 255f))
+                        .addData(new ScaleData(0.1f, 1.5f, 4))
+                        .addData(new ParticleMetaData(10, false, 0))
+                        .add(this.level(), this.getX(), this.getEyeY(), this.getZ());
             }
         }
     }

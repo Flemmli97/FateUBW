@@ -40,7 +40,6 @@ public class FateUBWFabricClient implements ClientSetupModInitializer {
             for (ParticleRenderType type : SwirlingCylinderParticle.getRenderTypes()) {
                 register.addRenderType(type);
             }
-            register.addRenderType(TrailParticle.COLOR_PARTICLE);
             register.addRenderType(TrailParticle.SOLID_COLOR_PARTICLE);
         });
 

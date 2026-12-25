@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -23,10 +24,13 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class CommandScreen extends Screen {
@@ -51,6 +55,7 @@ public class CommandScreen extends Screen {
 
     private final ServantLike<?> servant;
     private S2CServantGui.ServantMetaData data;
+    private List<Runnable> updaters = List.of();
 
     public CommandScreen(S2CServantGui.ServantMetaData data) {
         super(Component.translatable("fateubw.gui.command"));
@@ -86,6 +91,7 @@ public class CommandScreen extends Screen {
         this.topPos = this.height / 2 - (this.sizeY / 2);
         int buttonPos = this.leftPos + this.sizeX - 80 - 16;
         int buttonY = this.topPos + 16;
+        this.updaters = new ArrayList<>();
         if (this.currentPage == Pages.MENU) {
             this.addRenderableWidget(Button.builder(Component.translatable("fateubw.gui.command.attack"), b -> {
                 this.currentPage = Pages.ATTACK;
@@ -141,12 +147,16 @@ public class CommandScreen extends Screen {
             this.addRenderableWidget(Button.builder(Component.translatable("fateubw.gui.back"), this::backButton)
                     .bounds(buttonPos, buttonY, 80, 20).build());
             if (this.servant != null)
-                for (int i = 0; i < this.servant.specialCommands().length; i++) {
-                    String id = this.servant.specialCommands()[i];
-                    this.addRenderableWidget(Button.builder(
+                for (Map.Entry<String, Optional<BooleanSupplier>> entry : this.servant.specialCommands().entrySet()) {
+                    String id = entry.getKey();
+                    Button button = this.addRenderableWidget(Button.builder(
                                     Component.translatable(id),
                                     b -> LoaderNetwork.INSTANCE.sendToServer(new C2SServantSpecial(id, this.data)))
-                            .bounds(buttonPos, buttonY += 30, 80, 20).build());
+                            .bounds(buttonPos, buttonY += 30, 80, 20)
+                            .tooltip(Tooltip.create(Component.translatable(id + ".tooltip"))).build());
+                    if (entry.getValue().isPresent()) {
+                        this.updaters.add(() -> button.active = entry.getValue().get().getAsBoolean());
+                    }
                 }
         }
     }
@@ -154,6 +164,12 @@ public class CommandScreen extends Screen {
     private void backButton(Button button) {
         this.currentPage = Pages.MENU;
         this.init();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.updaters.forEach(Runnable::run);
     }
 
     @Override

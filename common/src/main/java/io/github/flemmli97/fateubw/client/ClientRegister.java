@@ -17,6 +17,8 @@ import io.github.flemmli97.fateubw.client.particles.SwirlingCylinderParticle;
 import io.github.flemmli97.fateubw.client.particles.TrailParticle;
 import io.github.flemmli97.fateubw.client.render.RenderEmpty;
 import io.github.flemmli97.fateubw.client.render.ServantRenderer;
+import io.github.flemmli97.fateubw.client.render.layer.GaeBolgHeartChargeLayer;
+import io.github.flemmli97.fateubw.client.render.layer.GaeBolgThrowChargeLayer;
 import io.github.flemmli97.fateubw.client.render.layer.PetrificationLayer;
 import io.github.flemmli97.fateubw.client.render.misc.EmptyRender;
 import io.github.flemmli97.fateubw.client.render.misc.RenderAestusDomusBeam;
@@ -101,6 +103,8 @@ public class ClientRegister {
     public static void registerRenderers(EntityRendererRegister consumer) {
         registerServant(consumer, FateEntities.ARTORIA_SABER);
         registerServant(consumer, FateEntities.CU_CHULAINN_LANCER);
+        consumer.register(FateEntities.CU_CHULAINN_LANCER.get(), manager -> new ServantRenderer<>(manager, new ServantModel<>(servantLocation(FateEntities.CU_CHULAINN_LANCER)),
+                servantTexture(FateEntities.CU_CHULAINN_LANCER), 0.5f, GaeBolgThrowChargeLayer::new, GaeBolgHeartChargeLayer::new));
         registerServant(consumer, FateEntities.DIARMUID_LANCER);
         registerServant(consumer, FateEntities.EMIYA_ARCHER);
         registerServant(consumer, FateEntities.GILGAMESH_ARCHER, "Cup");

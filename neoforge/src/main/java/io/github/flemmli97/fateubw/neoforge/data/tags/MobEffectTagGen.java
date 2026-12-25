@@ -24,6 +24,7 @@ public class MobEffectTagGen extends TagsProvider<MobEffect> {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(CATACLYSM_BOSS_EFFECTIVE)
-                .add(FateMobEffects.GAE_BUIDHE.getKey());
+                .add(FateMobEffects.GAE_BUIDHE.getKey())
+                .add(FateMobEffects.GAE_BOLG.getKey());
     }
 }

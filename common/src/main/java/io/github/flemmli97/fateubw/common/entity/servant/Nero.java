@@ -96,7 +96,7 @@ public class Nero extends BaseServant {
             .marker(SWING_2_START, 1.32)
             .marker(SWING_2_END, 1.72));
     public static final String STAB = BUILDER.add("stab", AnimationsBuilder.definition(1.2)
-            .marker("attack_start", 0.4).marker("attack_end", 1));
+            .marker("attack_start", 0.4).marker("attack_end", 1).marker("particle_end", 1.08));
     public static final String AESTUS_DOMUS_AUREA = BUILDER.add("aestus_domus_aurea", AnimationsBuilder.definition(6.2)
             .marker("glow", 1.2).marker("circle", 3.12)
             .marker("petal_stop", 3.8)
@@ -260,7 +260,7 @@ public class Nero extends BaseServant {
                                             .build()),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }
-                if (anim.is(STAB) && anim.isPast("attack_start") && !anim.isPast("attack_end")) {
+                if (anim.is(STAB) && anim.isPast("attack_start") && !anim.isPast("particle_end")) {
                     Vec3 side = Vec3.directionFromRotation(0, this.getViewYRot(1) + 90);
                     Vec3 dir = this.directionToLookAt();
                     if (dir == null) {

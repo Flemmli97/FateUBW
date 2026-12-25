@@ -14,6 +14,6 @@ public class GaeBuidheCurse extends MobEffect {
     public GaeBuidheCurse() {
         super(MobEffectCategory.HARMFUL, 0x480d0d);
         this.addAttributeModifier(Attributes.MOVEMENT_SPEED, MODIFIER, -0.175, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        this.addAttributeModifier(Attributes.ATTACK_DAMAGE, MODIFIER, -1.5, AttributeModifier.Operation.ADD_VALUE);
+        this.addAttributeModifier(Attributes.ATTACK_DAMAGE, MODIFIER, -2, AttributeModifier.Operation.ADD_VALUE);
     }
 }

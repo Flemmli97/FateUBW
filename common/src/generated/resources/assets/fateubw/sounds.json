@@ -32,6 +32,12 @@
     ],
     "subtitle": "fateubw:entity.chain"
   },
+  "entity.cu_chulainn.gae_bolg.pierce": {
+    "sounds": [
+      "item/totem/use_totem"
+    ],
+    "subtitle": "fateubw:entity.cu_chulainn.gae_bolg.pierce"
+  },
   "entity.dagger.throw": {
     "sounds": [
       "fateubw:entity/dagger/throw"

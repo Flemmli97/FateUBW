@@ -75,10 +75,10 @@ public class Diarmuid extends BaseServant {
 
     public static final AnimationsBuilder BUILDER = new AnimationsBuilder();
     public static final String DUAL_SPEAR_1 = BUILDER.add("dual_spear_1", AnimationsBuilder.definition(1.2)
-            .marker("attack_left", 0.52).marker("stab_right", 0.88).marker("step", 0.44)
+            .marker("attack_left", 0.52).marker("stab_right", 0.92).marker("step", 0.44)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4).marker(LEFT_TRAIL_END, 0.56));
     public static final String DUAL_SPEAR_2 = BUILDER.add("dual_spear_2", AnimationsBuilder.definition(1)
-            .marker("attack_left", 0.4).marker("attack_right", 0.56).marker("step", 0.44)
+            .marker("attack_left", 0.4).marker("attack_right", 0.8).marker("step", 0.44)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4).marker(LEFT_TRAIL_END, 0.6)
             .marker(RIGHT_TRAIL_START, 0.68).marker(EntityWeaponTrailProvider.TRAIL_END, 0.88));
     public static final String DUAL_SPEAR_3 = BUILDER.add("dual_spear_3", AnimationsBuilder.definition(0.8)

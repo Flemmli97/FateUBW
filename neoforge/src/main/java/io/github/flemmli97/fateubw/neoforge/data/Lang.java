@@ -2,7 +2,9 @@ package io.github.flemmli97.fateubw.neoforge.data;
 
 import com.google.gson.JsonObject;
 import io.github.flemmli97.fateubw.Fate;
+import io.github.flemmli97.fateubw.common.entity.servant.Cuchulainn;
 import io.github.flemmli97.fateubw.common.entity.servant.Medea;
+import io.github.flemmli97.fateubw.common.entity.servant.lancelot.Lancelot;
 import io.github.flemmli97.fateubw.common.registry.FateAttributes;
 import io.github.flemmli97.fateubw.common.registry.FateBlocks;
 import io.github.flemmli97.fateubw.common.registry.FateCreativeTab;
@@ -86,6 +88,11 @@ public class Lang implements DataProvider {
             }
         }
         this.add(Medea.CIRCLE_COMMAND, "Magic Circle");
+        this.add(Medea.CIRCLE_COMMAND + ".tooltip", "Medea creates a circle buffing allies");
+        this.add(Lancelot.DROP_COMMAND, "Drop");
+        this.add(Lancelot.DROP_COMMAND + ".tooltip", "Tells Lancelot to drop his gear");
+        this.add(Cuchulainn.REVIVE, "Revive");
+        this.add(Cuchulainn.REVIVE + ".tooltip", "Uses a command spell to revive Cu Chulainn from battle continuation. Only usable during his death");
 
         for (RegistryEntrySupplier<Attribute, ?> reg : FateAttributes.ATTRIBUTES.getEntries()) {
             this.add(reg.get().getDescriptionId(), this.simpleTranslation(reg.getID()));

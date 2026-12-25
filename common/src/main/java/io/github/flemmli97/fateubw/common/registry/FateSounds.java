@@ -57,6 +57,8 @@ public class FateSounds {
             b -> b.defaultTranslation("Rose-Petals scatters"));
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> DIARMUID_SEAL = register("entity.diarmuid.seal",
             b -> b.defaultTranslation("Seal noble phantasm").sound(SoundEvents.BEACON_ACTIVATE.getLocation()));
+    public static final RegistryEntrySupplier<SoundEvent, SoundEvent> GAE_BOLG_PIERCE = register("entity.cu_chulainn.gae_bolg.pierce",
+            b -> b.defaultTranslation("Heart Pieced").sound(ResourceLocation.withDefaultNamespace("item/totem/use_totem")));
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> DIARMUID_TELEPORT = register("entity.diarmuid.teleport",
             b -> b.defaultTranslation("Shift").sound(SoundEvents.PLAYER_ATTACK_SWEEP.getLocation(), 7));
     public static final RegistryEntrySupplier<SoundEvent, SoundEvent> DIARMUID_UNSEAL = register("entity.diarmuid.unseal",

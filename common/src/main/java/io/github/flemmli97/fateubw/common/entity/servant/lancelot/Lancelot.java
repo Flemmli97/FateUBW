@@ -64,6 +64,9 @@ import net.tslat.smartbrainlib.api.core.behaviour.custom.path.SetWalkTargetToAtt
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 public class Lancelot extends BaseServant {
@@ -101,6 +104,8 @@ public class Lancelot extends BaseServant {
             .marker("attack_start", 1).marker("attack_end", 2.16));
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
     public static final AnimationDefinitionContainer ANIMS = BUILDER.build();
+
+    public static final String DROP_COMMAND = FateEntities.LANCELOT_BERSERKER.getID() + ".drop";
 
     private final AnimationHandler<Lancelot> animationHandler = new AnimationHandler<>(this, ANIMS)
             .withChangeListener(anim -> {
@@ -577,13 +582,13 @@ public class Lancelot extends BaseServant {
     }
 
     @Override
-    public String[] specialCommands() {
-        return new String[]{FateEntities.LANCELOT_BERSERKER.getID() + ".drop"};
+    public Map<String, Optional<BooleanSupplier>> specialCommands() {
+        return Map.of(DROP_COMMAND, Optional.empty());
     }
 
     @Override
     public void doSpecialCommand(ServerPlayer sender, String id) {
-        if (id.equals(FateEntities.LANCELOT_BERSERKER.getID() + ".drop")) {
+        if (id.equals(DROP_COMMAND)) {
             this.swapWithInventory(null);
             for (ItemStack stack : this.inventory) {
                 this.spawnAtLocation(stack);

@@ -6,13 +6,21 @@
     "fateubw:passive_regen": 10.0,
     "fateubw:projectile_block_chance": 0.20000000298023224,
     "fateubw:projectile_resistance": 17.0,
-    "minecraft:generic.armor": 15.0,
-    "minecraft:generic.armor_toughness": 7.0,
+    "minecraft:generic.armor": 14.0,
+    "minecraft:generic.armor_toughness": 5.0,
     "minecraft:generic.attack_damage": 12.0,
-    "minecraft:generic.max_health": 470.0,
+    "minecraft:generic.max_health": 440.0,
     "minecraft:generic.movement_speed": 0.26
   },
   "class": "fateubw:lancer",
+  "configs": {
+    "fateubw:battle_continue_duration": {
+      "type": "minecraft:uniform",
+      "max": 400.0,
+      "min": 300.0
+    },
+    "fateubw:gae_bolg_heart_pierce_cpst": 30
+  },
   "noble_phantasm_cost": 50,
   "weight": 1
 }

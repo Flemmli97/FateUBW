@@ -27,7 +27,7 @@ public class FateDamageTypes {
             null);
 
     public static final ResourceKey<DamageType> EXCALIBUR = create("excalibur",
-            "%1$s was vaporized by %2$s with excalibur",
+            "%1$s was vaporized by %2$s with Excalibur",
             null,
             "%1$s was vaporized by %2$s using %3$s");
     public static final ResourceKey<DamageType> ENUMA_ELISH = create("enuma_elish",
@@ -43,9 +43,13 @@ public class FateDamageTypes {
             null,
             "%1$s was killed by %2$s using %3$s");
     public static final ResourceKey<DamageType> GAE_BOLG = create("gae_bolg",
-            "%1$s's heart was pierced with gae bolg",
+            "%1$s's met their fate at the hands of Gáe Bolg",
             null,
-            "%1$s's heart was pierced with gae bolg");
+            "%1$s's met their fate at the hands of %2$s's using %3$s");
+    public static final ResourceKey<DamageType> GAE_BOLG_PIERCE = create("gae_bolg_pierce",
+            "%1$s's heart was pierced with Gáe Bolg",
+            null,
+            "%1$s's heart was pierced by %2$s with %3$s");
     public static final ResourceKey<DamageType> CALADBOLG = create("caladbolg",
             "%1$s was pierced by Caladbolg (v. II)",
             null,
@@ -87,9 +91,9 @@ public class FateDamageTypes {
             null,
             "The curtain fell on %1$s");
     public static final ResourceKey<DamageType> LIGHTNING_STRIKE = create("lightning_strike",
-            "%1$s was slain by %2$s",
+            "%1$s was struck by %2$s",
             null,
-            "%1$s was slain by %2$s using %3$s");
+            "%1$s was struck by %2$s using %3$s");
     public static final ResourceKey<DamageType> SPEAR = create("spear",
             "%1$s was impaled by %2$s",
             null,

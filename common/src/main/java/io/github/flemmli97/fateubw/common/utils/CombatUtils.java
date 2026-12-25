@@ -5,9 +5,12 @@ import io.github.flemmli97.tenshilib.common.entity.animated.AnimationState;
 import io.github.flemmli97.tenshilib.common.utils.HitResultUtils;
 import io.github.flemmli97.tenshilib.common.utils.math.OrientedBoundingBox;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -46,6 +49,19 @@ public class CombatUtils {
             S2CAttackDebug.sendDebugPacket(obb, S2CAttackDebug.EnumAABBType.ATTACK, entity);
         }
         entities.forEach(cons);
+    }
+
+    public static void fixatePositionAt(Entity entity, Vec3 position) {
+        if (entity instanceof Player player) {
+            if (!player.getAbilities().invulnerable) {
+                player.setDeltaMovement(Vec3.ZERO);
+                player.teleportTo(position.x(), position.y(), position.z());
+                player.hurtMarked = true;
+            }
+        } else {
+            entity.setPos(position);
+            entity.setDeltaMovement(Vec3.ZERO);
+        }
     }
 
     public interface XRotMap {

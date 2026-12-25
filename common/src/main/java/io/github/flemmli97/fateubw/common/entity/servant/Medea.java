@@ -52,6 +52,10 @@ import net.tslat.smartbrainlib.api.core.behaviour.ExtendedBehaviour;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.misc.Idle;
 import org.joml.Vector4f;
 
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+
 public class Medea extends BaseServant {
 
     public static final AnimationsBuilder BUILDER = new AnimationsBuilder();
@@ -236,8 +240,8 @@ public class Medea extends BaseServant {
     }
 
     @Override
-    public String[] specialCommands() {
-        return new String[]{CIRCLE_COMMAND};
+    public Map<String, Optional<BooleanSupplier>> specialCommands() {
+        return Map.of(CIRCLE_COMMAND, Optional.empty());
     }
 
     @Override

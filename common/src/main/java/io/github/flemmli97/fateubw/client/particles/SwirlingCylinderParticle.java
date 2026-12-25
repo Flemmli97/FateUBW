@@ -100,7 +100,7 @@ public class SwirlingCylinderParticle extends Particle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return SWIRLING_CYLINDER_PARTICLE.apply(this.data.base() ? TEXTURE_2 : TEXTURE);
+        return SWIRLING_CYLINDER_PARTICLE.apply(Fate.modRes("textures/misc/ridged_noise.png"));
     }
 
     public static final Function<ResourceLocation, ParticleRenderType> SWIRLING_CYLINDER_PARTICLE = Util.memoize(texture -> new ParticleRenderType() {

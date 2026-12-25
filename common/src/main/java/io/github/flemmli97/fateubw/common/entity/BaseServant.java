@@ -58,6 +58,7 @@ import io.github.flemmli97.tenshilib.common.particle.data.ScaleData;
 import io.github.flemmli97.tenshilib.common.registry.TenshilibSyncableEntityDatas;
 import io.github.flemmli97.tenshilib.common.utils.TypedResource;
 import io.github.flemmli97.tenshilib.common.utils.math.OrientedBoundingBox;
+import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -289,7 +290,7 @@ public abstract class BaseServant extends PathfinderMob implements AnimatedEntit
                         .following(owner -> owner.commandBehaviour == CommandType.FOLLOW ? owner.getOwner() : null)
                         .teleportToTargetAfter(17)
                         .stopFollowingWithin(6)
-                        .speedMod(1.2f),
+                        .speedMod(1.25f),
                 this.lookBehaviour(),
                 new LookAtTarget<>().runFor(entity -> entity.getRandom().nextIntBetweenInclusive(40, 100))
                         .whenStopping(m -> BrainUtils.clearMemory(m, MemoryModuleType.LOOK_TARGET)));
@@ -1165,6 +1166,10 @@ public abstract class BaseServant extends PathfinderMob implements AnimatedEntit
     }
 
     public String textureVariant() {
+        return null;
+    }
+
+    public Object2FloatMap<ResourceLocation> layerConditions(float partialTick) {
         return null;
     }
 

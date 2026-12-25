@@ -47,7 +47,7 @@ public class GaeBolgItem extends TieredItem {
                 if (res != null) {
                     gaeBolg.setTarget(res.getEntity());
                 } else {
-                    OrientedBoundingBox obb = new OrientedBoundingBox(new AABB(-8, -2, 0, 8, player.getBbHeight() + 4, 32)
+                    OrientedBoundingBox obb = new OrientedBoundingBox(new AABB(-12, -2, 0, 12, player.getBbHeight() + 4, 32)
                             .move(0, -player.getBbHeight() * 0.5, 0), player.getYRot(), -player.getXRot(), player.position().add(0, player.getBbHeight() * 0.5, 0));
                     List<LivingEntity> entities = player.level().getEntitiesOfClass(LivingEntity.class, obb.getEncompassingBox());
                     double d0 = Double.MAX_VALUE;

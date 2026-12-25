@@ -66,7 +66,7 @@ public class RingParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return ParticleRenderTypes.COLORIZE_PARTICLE;
     }
 
     public static class Factory implements ParticleProvider<StaticFacingParticleData> {
