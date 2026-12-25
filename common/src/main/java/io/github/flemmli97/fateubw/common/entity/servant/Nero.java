@@ -6,6 +6,7 @@ import io.github.flemmli97.fateubw.common.entity.ai.behaviour.BehaviourUtils;
 import io.github.flemmli97.fateubw.common.entity.misc.AestusDomusBeam;
 import io.github.flemmli97.fateubw.common.entity.utils.ServantModelLike;
 import io.github.flemmli97.fateubw.common.network.S2CScreenShake;
+import io.github.flemmli97.fateubw.common.particles.BlockStateParticleData;
 import io.github.flemmli97.fateubw.common.particles.StaticFacingParticleData;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
 import io.github.flemmli97.fateubw.common.particles.trail.TrailParticleData;
@@ -35,6 +36,7 @@ import io.github.flemmli97.tenshilib.common.registry.TenshilibSyncableEntityData
 import io.github.flemmli97.tenshilib.common.utils.TypedResource;
 import io.github.flemmli97.tenshilib.common.utils.math.MathUtils;
 import io.github.flemmli97.tenshilib.common.utils.math.OrientedBoundingBox;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -49,6 +51,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.tslat.smartbrainlib.api.core.behaviour.ExtendedBehaviour;
@@ -58,6 +61,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -86,15 +90,15 @@ public class Nero extends BaseServant {
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.76)
             .marker(SWING_2_START, 1.32)
             .marker(SWING_2_END, 1.72));
-    public static final String VERTICAL_SLASHES_V2 = BUILDER.add("vertical_slashes_v2", AnimationsBuilder.definition(2.12)
+    public static final String VERTICAL_SLASHES_V2 = BUILDER.add("vertical_slashes_v2", AnimationsBuilder.definition(1.96)
             .marker("attack_1_start", 0.44).marker("attack_1_end", 0.76)
-            .marker("attack_2_start", 1.32).marker("attack_2_end", 1.8)
+            .marker("attack_2_start", 1.32).marker("slam", 1.6).marker("attack_2_end", 1.8)
             .marker("attack_2_sound", 1.40)
             .marker("jump", 0.44)
             .marker(EntityWeaponTrailProvider.TRAIL_START, 0.4)
             .marker(EntityWeaponTrailProvider.TRAIL_END, 0.76)
             .marker(SWING_2_START, 1.32)
-            .marker(SWING_2_END, 1.72));
+            .marker(SWING_2_END, 1.72).infinite().withTransitionTime(0, 5));
     public static final String STAB = BUILDER.add("stab", AnimationsBuilder.definition(1.2)
             .marker("attack_start", 0.4).marker("attack_end", 1).marker("particle_end", 1.08));
     public static final String AESTUS_DOMUS_AUREA = BUILDER.add("aestus_domus_aurea", AnimationsBuilder.definition(6.2)
@@ -130,11 +134,13 @@ public class Nero extends BaseServant {
                 this.getDataContainer().set(CHARGE_DIRECTION, null);
                 this.hitEntity = null;
             }
+            this.groundTick = 0;
         }
         return false;
     });
 
     private final Vector4f summonColor = new Vector4f(234 / 255f, 75 / 255f, 0 / 255f, 0.7f);
+    protected int groundTick;
 
     protected List<LivingEntity> hitEntity;
 
@@ -261,16 +267,15 @@ public class Nero extends BaseServant {
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }
                 if (anim.is(STAB) && anim.isPast("attack_start") && !anim.isPast("particle_end")) {
-                    Vec3 side = Vec3.directionFromRotation(0, this.getViewYRot(1) + 90);
                     Vec3 dir = this.directionToLookAt();
                     if (dir == null) {
                         dir = this.getDeltaMovement().normalize();
                     }
-                    dir = dir.scale(-0.25);
+                    dir = dir.scale(-0.5);
                     for (int i = 0; i < 11; i++) {
-                        double sideScale = ((this.random.nextDouble() * 2) - 1) * this.getBbWidth();
-                        double upScale = (this.random.nextDouble() * 2) - 1;
-                        Vec3 pos = this.position().add(side.scale(sideScale)).add(new Vec3(0, 1, 0).scale(upScale));
+                        double x = this.getRandomX(1.2);
+                        double y = this.getY(this.random.nextDouble());
+                        double z = this.getRandomZ(1.2);
                         float r = (234 + this.getRandom().nextInt(10)) / 255F;
                         float g = (89 + this.getRandom().nextInt(10)) / 255F;
                         float b = (89 + this.getRandom().nextInt(10)) / 255F;
@@ -283,8 +288,8 @@ public class Nero extends BaseServant {
                                                 .setWidth2(scale)
                                                 .build()))
                                 .addData(new MotionData(dir))
-                                .addData(new ParticleMetaData(4 + this.getRandom().nextInt(4), false, 0))
-                                .add(this.level(), pos.x(), pos.y(), pos.z());
+                                .addData(new ParticleMetaData(3 + this.getRandom().nextInt(2), false, 0))
+                                .add(this.level(), x, y, z);
                     }
                 }
                 if (anim.is(STAB) && anim.isAt("crit")) {
@@ -465,6 +470,17 @@ public class Nero extends BaseServant {
                     S2CScreenShake.sendAround(this, 10, 8, 1);
                 }
             }
+            if (anim.isPast("attack_2_start") && anim.is(VERTICAL_SLASHES_V2)) {
+                if (this.onGround()) {
+                    this.groundTick++;
+                    if (this.groundTick > 4) {
+                        this.slamParticles();
+                        this.getAnimationHandler().setAnimation(null);
+                    }
+                } else if (anim.isPast(4)) {
+                    this.getAnimationHandler().setAnimation(null);
+                }
+            }
         } else if (anim.is(STAB)) {
             if (anim.isAt("attack_start")) {
                 Vec3 dir = this.getTarget() != null ? this.getTarget().position().subtract(this.position()) : this.getViewVector(1);
@@ -513,6 +529,30 @@ public class Nero extends BaseServant {
                 this.playSound(FateSounds.SLASH.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
             super.handleAttack(anim);
+        }
+    }
+
+    private void slamParticles() {
+        Vec3 dir;
+        HashSet<BlockPos> visited = new HashSet<>();
+        double length = Math.floor(5 * this.getScale());
+        for (int angle = 0; angle < 360; angle += 10) {
+            for (int len = 0; len < length; len++) {
+                dir = this.calculateViewVector(0, angle).scale(len);
+                Vec3 target = this.position().add(dir);
+                BlockPos pos = BlockPos.containing(target);
+                if (visited.contains(pos))
+                    continue;
+                BlockState state = this.level().getBlockState(pos);
+                if (state.isAir()) {
+                    pos = pos.below();
+                    state = this.level().getBlockState(pos);
+                }
+                visited.add(pos);
+                ((ServerLevel) this.level())
+                        .sendParticles(new BlockStateParticleData(FateParticles.BLOCK.get(), state, this.random.nextFloat() * 360, this.random.nextFloat() * 10, 30),
+                                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0, 0, this.random.nextDouble() * 0.05 + 0.03, 0, 0);
+            }
         }
     }
 
