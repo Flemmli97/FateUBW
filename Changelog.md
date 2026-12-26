@@ -1,3 +1,21 @@
+FateUBW 2.4.0
+=================
+- Nero: Updated visuals, model, animations and attacks
+- Diarmuid: Updated visuals, model, animations and attacks
+  - Unsealed weapon duration now configurable
+- Cu Chulainnn: Updated visuals, model, animations and attacks
+  - New skill: Battle continuation. Can survive for a while longer at critical health.
+    - Can be "revived" with a command spell after
+  - New attack: Heart piercing single target attack with Gae Bolg
+    - Applies bleeding heart effect reducing max health and damage
+- Gilgamesh: Updated visuals, model, animations and attacks
+  - New attack: Sends a barrage of GoB projectiles in front
+  - Enkidu: Chains last longer the more max health the target has
+- Various stat changes
+- Servant classes are now strong/weak against other classes according to lore
+- Move animation is now affected by movespeed changes
+- Fix EA rendering being bork
+
 FateUBW 2.3.2
 =================
 - Fix heracles getting kicked during fake death
