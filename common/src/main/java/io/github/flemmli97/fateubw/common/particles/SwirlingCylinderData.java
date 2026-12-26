@@ -3,6 +3,7 @@ package io.github.flemmli97.fateubw.common.particles;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.flemmli97.tenshilib.common.utils.CodecUtils;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -24,9 +25,9 @@ public class SwirlingCylinderData implements ParticleOptions {
                         Codec.FLOAT.fieldOf("g2").forGetter(SwirlingCylinderData::b2),
                         Codec.FLOAT.fieldOf("a2").forGetter(SwirlingCylinderData::a2),
                         Codec.INT.fieldOf("duration").forGetter(SwirlingCylinderData::duration),
-                        Codec.BOOL.fieldOf("base").forGetter(SwirlingCylinderData::base))
-                .apply(builder, ((width1, width2, height, r1, b1, g1, a1, r2, b2, g2, a2, duration, base) ->
-                        new SwirlingCylinderData(type, width1, width2, height, r1, b1, g1, a1, r2, b2, g2, a2, duration, base))));
+                        CodecUtils.stringEnumCodec(Type.class, null).fieldOf("texture_type").forGetter(SwirlingCylinderData::textureType))
+                .apply(builder, ((width1, width2, height, r1, b1, g1, a1, r2, b2, g2, a2, duration, textureType) ->
+                        new SwirlingCylinderData(type, width1, width2, height, r1, b1, g1, a1, r2, b2, g2, a2, duration, textureType))));
     }
 
     public static StreamCodec<RegistryFriendlyByteBuf, SwirlingCylinderData> streamCodec(ParticleType<SwirlingCylinderData> type) {
@@ -36,7 +37,7 @@ public class SwirlingCylinderData implements ParticleOptions {
                 return new SwirlingCylinderData(type, buf.readFloat(), buf.readFloat(), buf.readFloat(),
                         buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
                         buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                        buf.readInt(), buf.readBoolean());
+                        buf.readInt(), buf.readEnum(Type.class));
             }
 
             @Override
@@ -53,7 +54,7 @@ public class SwirlingCylinderData implements ParticleOptions {
                 buf.writeFloat(data.b2);
                 buf.writeFloat(data.a2);
                 buf.writeInt(data.duration);
-                buf.writeBoolean(data.base);
+                buf.writeEnum(data.textureType);
             }
         };
     }
@@ -64,13 +65,13 @@ public class SwirlingCylinderData implements ParticleOptions {
 
     private final int duration;
 
-    private final boolean base;
+    private final Type textureType;
 
-    public SwirlingCylinderData(ParticleType<? extends SwirlingCylinderData> type, float width1, float height, float r1, float g1, float b1, float a1, int duration, boolean base) {
-        this(type, width1, width1, height, r1, g1, b1, a1, r1, g1, b1, a1, duration, base);
+    public SwirlingCylinderData(ParticleType<? extends SwirlingCylinderData> type, float width1, float height, float r1, float g1, float b1, float a1, int duration, Type textureType) {
+        this(type, width1, width1, height, r1, g1, b1, a1, r1, g1, b1, a1, duration, textureType);
     }
 
-    public SwirlingCylinderData(ParticleType<? extends SwirlingCylinderData> type, float width1, float width2, float height, float r1, float g1, float b1, float a1, float r2, float g2, float b2, float a2, int duration, boolean base) {
+    public SwirlingCylinderData(ParticleType<? extends SwirlingCylinderData> type, float width1, float width2, float height, float r1, float g1, float b1, float a1, float r2, float g2, float b2, float a2, int duration, Type textureType) {
         this.type = type;
         this.width1 = width1;
         this.width2 = width2;
@@ -84,7 +85,7 @@ public class SwirlingCylinderData implements ParticleOptions {
         this.b2 = b2;
         this.a2 = a2;
         this.duration = duration;
-        this.base = base;
+        this.textureType = textureType;
     }
 
     public float width1() {
@@ -135,12 +136,18 @@ public class SwirlingCylinderData implements ParticleOptions {
         return this.duration;
     }
 
-    public boolean base() {
-        return this.base;
+    public Type textureType() {
+        return this.textureType;
     }
 
     @Override
     public ParticleType<? extends SwirlingCylinderData> getType() {
         return this.type;
+    }
+
+    public enum Type {
+        BASE,
+        SWIRL,
+        NOISE
     }
 }

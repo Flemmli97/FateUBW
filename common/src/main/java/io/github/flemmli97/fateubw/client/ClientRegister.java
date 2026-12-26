@@ -17,6 +17,7 @@ import io.github.flemmli97.fateubw.client.particles.SwirlingCylinderParticle;
 import io.github.flemmli97.fateubw.client.particles.TrailParticle;
 import io.github.flemmli97.fateubw.client.render.RenderEmpty;
 import io.github.flemmli97.fateubw.client.render.ServantRenderer;
+import io.github.flemmli97.fateubw.client.render.layer.EAAttackLayer;
 import io.github.flemmli97.fateubw.client.render.layer.GaeBolgHeartChargeLayer;
 import io.github.flemmli97.fateubw.client.render.layer.GaeBolgThrowChargeLayer;
 import io.github.flemmli97.fateubw.client.render.layer.PetrificationLayer;
@@ -108,6 +109,8 @@ public class ClientRegister {
         registerServant(consumer, FateEntities.DIARMUID_LANCER);
         registerServant(consumer, FateEntities.EMIYA_ARCHER);
         registerServant(consumer, FateEntities.GILGAMESH_ARCHER, "Cup");
+        consumer.register(FateEntities.GILGAMESH_ARCHER.get(), manager -> new ServantRenderer<>(manager, new ServantModel<>(servantLocation(FateEntities.GILGAMESH_ARCHER), "Cup"),
+                servantTexture(FateEntities.GILGAMESH_ARCHER), 0.5f, EAAttackLayer::new));
         consumer.register(FateEntities.MEDEA_CASTER.get(), manager -> new ServantRenderer<>(manager, new MedeaModel<>(), servantTexture(FateEntities.MEDEA_CASTER), 0.5f));
         registerServant(consumer, FateEntities.GILLES_CASTER);
         registerServant(consumer, FateEntities.HERACLES_BERSERKER, 1);

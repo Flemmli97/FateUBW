@@ -343,12 +343,12 @@ public class Emiya extends BaseServant {
                     this.level().addParticle(new SwirlingCylinderData(FateParticles.SWIRLING_CYLINDER.get(),
                                     this.getBbWidth() * 2, this.getBbWidth() * 2, this.getBbHeight() * 2,
                                     r, g, b, 1,
-                                    r, g, b, 0, 10, false),
+                                    r, g, b, 0, 10, SwirlingCylinderData.Type.SWIRL),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                     this.level().addParticle(new SwirlingCylinderData(FateParticles.SWIRLING_CYLINDER.get(),
                                     this.getBbWidth() * 2, this.getBbWidth() * 2, this.getBbHeight() * 2,
                                     r, g, b, 1,
-                                    r, g, b, 0, 10, true),
+                                    r, g, b, 0, 10, SwirlingCylinderData.Type.SWIRL),
                             this.getX(), this.getY(), this.getZ(), 0, 0, 0);
                 }
             }

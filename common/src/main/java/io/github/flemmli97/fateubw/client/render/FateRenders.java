@@ -30,6 +30,8 @@ import java.util.function.Function;
 
 public class FateRenders extends RenderType {
 
+    private static boolean INIT;
+
     private static ShaderInstance CORRUPTED_SHADER_INSTANCE;
     private static ShaderInstance CLIPPED_SHADER_INSTANCE;
     private static ShaderInstance FULL_BRIGHT_INSTANCE;
@@ -52,14 +54,13 @@ public class FateRenders extends RenderType {
         RenderSystem.defaultBlendFunc();
     });
 
-    public static final ResourceLocation CORRUPTED_TEXTURE = Fate.modRes("textures/misc/corrupted_overlay.png");
+    private static final ResourceLocation CORRUPTED_TEXTURE = Fate.modRes("textures/misc/corrupted_overlay.png");
 
-    public static final VertexFormat POSITION_COLOR_TEX_TIME = VertexFormat.builder()
+    private static final VertexFormat POSITION_COLOR_TEX_TIME = VertexFormat.builder()
             .add("Position", VertexFormatElement.POSITION)
             .add("Color", VertexFormatElement.COLOR)
             .add("UV0", VertexFormatElement.UV0)
             .add("Time", VertexUtils.SINGLE_FLOAT.element().get()).build();
-
     private static final VertexFormat CLIPPING_NEW_ENTITY = VertexFormat.builder()
             .add("Position", VertexFormatElement.POSITION)
             .add("Color", VertexFormatElement.COLOR)
@@ -109,13 +110,12 @@ public class FateRenders extends RenderType {
             .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
             .setCullState(NO_CULL).createCompositeState(false));
 
-    private static final BiFunction<ResourceLocation, ResourceLocation, RenderType> MASKED_ENTITY_CUTOUT = Util.memoize((texture, mask) -> RenderType.create("fateubw:entity_cutout", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false, CompositeState.builder()
+    private static final BiFunction<ResourceLocation, ResourceLocation, RenderType> MASKED_ENTITY_CUTOUT = Util.memoize((texture, mask) -> RenderType.create("fateubw:masked_entity_cutout", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false, CompositeState.builder()
             .setShaderState(ENTITY_MASKED_SHADER)
             .setTextureState(MultiTextureStateShard.builder().add(texture, false, false).add(mask, false, false).build())
             .setTransparencyState(NO_TRANSPARENCY)
             .setLightmapState(LIGHTMAP)
             .createCompositeState(true)));
-
     private static final Function<RenderType, RenderType> CLIPPED = Util.memoize((wrapped) ->
             wrapped.format().contains(ClippingVertexConsumerWrapper.CLIP_COLOR.element().get()) ? wrapped :
                     new RenderType("fateubw_rendertype_clipped_" + wrapped, CLIPPING_FORMATS.apply(wrapped.format()), wrapped.mode(), wrapped.bufferSize(),
@@ -127,31 +127,30 @@ public class FateRenders extends RenderType {
                         CLIPPED_SHADER.clearRenderState();
                     }) {
                     });
-
     private static final Function<ResourceLocation, RenderType> FULL_BRIGHT_TEXT = Util.memoize((location) -> {
         CompositeState compositeState = RenderType.CompositeState.builder().setShaderState(FULL_BRIGHT_SHADER).setTextureState(new RenderStateShard.TextureStateShard(location, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE).createCompositeState(true);
         return RenderType.create("fateubw:texture_full_bright", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 256, true, true, compositeState);
     });
-
     private static final Function<ResourceLocation, RenderType> ENTITY_TRANSLUCENT_SEPARATE = Util.memoize((location) -> {
         CompositeState rendertype$compositestate = RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new RenderStateShard.TextureStateShard(location, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true);
         return create("fateubw:entity_translucent_separate", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true, rendertype$compositestate);
     });
-
-    private static final Function<ResourceLocation, RenderType> PARTICLE_COLORIZE = Util.memoize((p_286156_) -> {
-        CompositeState rendertype$compositestate = RenderType.CompositeState.builder().setShaderState(PARTICLE_COLORIZE_SHADER).setTextureState(new RenderStateShard.TextureStateShard(p_286156_, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(false);
+    private static final Function<ResourceLocation, RenderType> ENTITY_ADDITIVE_TRANSLUCENCY = Util.memoize((location) -> {
+        CompositeState rendertype$compositestate = RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new RenderStateShard.TextureStateShard(location, false, false)).setTransparencyState(ADDITIVE_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true);
+        return create("fateubw:entity_translucent_additive", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true, rendertype$compositestate);
+    });
+    private static final Function<ResourceLocation, RenderType> ENTITY_ADDITIVE_TRANSLUCENCY_CULL = Util.memoize((location) -> {
+        CompositeState rendertype$compositestate = RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new RenderStateShard.TextureStateShard(location, false, false)).setTransparencyState(ADDITIVE_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true);
+        return create("fateubw:entity_translucent_additive", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true, rendertype$compositestate);
+    });
+    private static final Function<ResourceLocation, RenderType> PARTICLE_COLORIZE = Util.memoize((location) -> {
+        CompositeState rendertype$compositestate = RenderType.CompositeState.builder().setShaderState(PARTICLE_COLORIZE_SHADER).setTextureState(new RenderStateShard.TextureStateShard(location, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(false);
         return create("fateubw:particle_colorize", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 1536, true, true, rendertype$compositestate);
     });
-
-    /**
-     * Equivalent to {@link RenderType#entityTranslucent(ResourceLocation, boolean)} with outline = true
-     * But by having this as a new RenderType it will be treated as a new buffer and some translucent issues will be resolved
-     */
-    public static RenderType entityTranslucentSeparate(ResourceLocation location) {
-        return ENTITY_TRANSLUCENT_SEPARATE.apply(location);
-    }
-
-    private static boolean init;
+    private static final Function<ResourceLocation, RenderType> PARTICLE_COLORIZE_NO_CULL = Util.memoize((location) -> {
+        CompositeState rendertype$compositestate = RenderType.CompositeState.builder().setShaderState(PARTICLE_COLORIZE_SHADER).setTextureState(new RenderStateShard.TextureStateShard(location, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(false);
+        return create("fateubw:particle_colorize_no_cull", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 1536, true, true, rendertype$compositestate);
+    });
 
     public static void registerShader() {
         ShaderRegister.INSTANCE.register(Fate.MODID, register -> {
@@ -175,10 +174,14 @@ public class FateRenders extends RenderType {
     }
 
     public static void addRendertype(Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder> map) {
-        if (init)
+        if (INIT)
             return;
-        init = true;
+        INIT = true;
         map.computeIfAbsent(FateRenders.CORRUPTED_OVERLAY, e -> new ByteBufferBuilder(FateRenders.CORRUPTED_OVERLAY.bufferSize()));
+    }
+
+    public static RenderType entityCutoutMasked(ResourceLocation location, ResourceLocation mask) {
+        return MASKED_ENTITY_CUTOUT.apply(location, mask);
     }
 
     public static RenderType getClippedRendertype(RenderType origin) {
@@ -189,12 +192,28 @@ public class FateRenders extends RenderType {
         return FULL_BRIGHT_TEXT.apply(texture);
     }
 
-    public static RenderType entityCutoutMasked(ResourceLocation location, ResourceLocation mask) {
-        return MASKED_ENTITY_CUTOUT.apply(location, mask);
+    /**
+     * Equivalent to {@link RenderType#entityTranslucent(ResourceLocation, boolean)} with outline = true
+     * But by having this as a new RenderType it will be treated as a new buffer and some translucent issues will be resolved
+     */
+    public static RenderType entityTranslucentSeparate(ResourceLocation location) {
+        return ENTITY_TRANSLUCENT_SEPARATE.apply(location);
+    }
+
+    public static RenderType entityTranslucentAdditive(ResourceLocation location) {
+        return ENTITY_ADDITIVE_TRANSLUCENCY.apply(location);
+    }
+
+    public static RenderType entityTranslucentAdditiveCull(ResourceLocation location) {
+        return ENTITY_ADDITIVE_TRANSLUCENCY_CULL.apply(location);
     }
 
     public static RenderType getColorizeTexture(ResourceLocation texture) {
         return PARTICLE_COLORIZE.apply(texture);
+    }
+
+    public static RenderType getColorizeTextureNoCull(ResourceLocation texture) {
+        return PARTICLE_COLORIZE_NO_CULL.apply(texture);
     }
 
     public static Vector4f createClippingPlane(Vector3f normal, Entity from, float offset) {

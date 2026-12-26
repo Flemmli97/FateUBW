@@ -588,8 +588,10 @@ public abstract class BaseServant extends PathfinderMob implements AnimatedEntit
         LivingEntity target = this.getTarget();
         if (target != null)
             this.setTargetPosition(target, true);
-        else
-            this.setTargetPosition(TargetPosition.of(this.position().add(this.getViewVector(1).scale(10))));
+        else {
+            Vec3 targetPos = this.position().add(this.getViewVector(1).scale(10));
+            this.setTargetPosition(new TargetPosition(targetPos, targetPos.y(), targetPos.y() + this.getBbHeight()));
+        }
     }
 
     public void setTargetPosition(LivingEntity target, boolean ranged) {

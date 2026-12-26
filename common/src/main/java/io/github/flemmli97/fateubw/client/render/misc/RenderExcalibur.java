@@ -20,6 +20,7 @@ public class RenderExcalibur extends BeamRenderer<Excalibur> {
     private static final Random RANDOM = new Random();
 
     private final float widthMod;
+    private float partialTick;
 
     public RenderExcalibur(EntityRendererProvider.Context ctx) {
         super(ctx, 1, 0.9f, 4);
@@ -42,8 +43,16 @@ public class RenderExcalibur extends BeamRenderer<Excalibur> {
             matrixStack.mulPose(Axis.ZP.rotationDegrees(-x));
             matrixStack.mulPose(Axis.YN.rotationDegrees(-y));
         }
+        this.partialTick = partialTick;
         super.render(entity, entityYaw, partialTick, matrixStack, buffer, packedLight);
         matrixStack.popPose();
+    }
+
+    @Override
+    protected void renderBeam(Excalibur entity, float dist, float width, PoseStack poseStack, MultiBufferSource buffer, int packedLight, boolean playerView) {
+        if (!playerView)
+            poseStack.mulPose(Axis.XP.rotationDegrees(-(entity.tickCount + this.partialTick) * 15));
+        super.renderBeam(entity, dist, width, poseStack, buffer, packedLight, playerView);
     }
 
     @Override

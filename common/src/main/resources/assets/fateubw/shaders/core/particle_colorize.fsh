@@ -94,7 +94,10 @@ void main() {
   vec4 colorIn = vertexColor * ColorModulator;
   vec4 color = colorize(colorTex, colorIn);
   color.a *= colorIn.a;
-  if (color.a < 0.1) {
+  if (color.a < 0.2) {
+    color.a = 0.2 - (color.a - 0.2) * (color.a - 1.5);
+  }
+  if (color.a <= 0) {
     discard;
   }
   fragColor = linear_fog(color, vertexDistance, FogStart, FogEnd, FogColor);

@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.flemmli97.fateubw.Fate;
+import io.github.flemmli97.fateubw.client.render.FateRenderUtils;
 import io.github.flemmli97.fateubw.client.render.FateRenders;
 import io.github.flemmli97.tenshilib.client.render.RenderUtils;
 import net.minecraft.client.Camera;
@@ -20,14 +21,11 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class SphereCloudParticle extends Particle {
-
-    private static final ResourceLocation TEXTURE = Fate.modRes("textures/particle/cloud_noise.png");
 
     private float scale = 1;
     private final float baseOffset;
@@ -83,7 +81,7 @@ public class SphereCloudParticle extends Particle {
             RenderSystem.enableDepthTest();
             RenderSystem.disableCull();
             RenderSystem.setShader(FateRenders::getParticleColorizeShaderInstance);
-            RenderSystem.setShaderTexture(0, TEXTURE);
+            RenderSystem.setShaderTexture(0, FateRenderUtils.CLOUD_NOISE);
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             return tesselator.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.PARTICLE);

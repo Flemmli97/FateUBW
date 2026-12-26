@@ -9,9 +9,8 @@ import io.github.flemmli97.fateubw.common.entity.misc.EnumaElish;
 import io.github.flemmli97.fateubw.common.entity.misc.WeaponProjectile;
 import io.github.flemmli97.fateubw.common.entity.utils.CooldownHolder;
 import io.github.flemmli97.fateubw.common.entity.utils.OnProjectileHit;
-import io.github.flemmli97.fateubw.common.particles.trail.TrailInfo;
-import io.github.flemmli97.fateubw.common.particles.trail.TrailParticleData;
-import io.github.flemmli97.fateubw.common.particles.trail.provider.ParticlePositionProvider;
+import io.github.flemmli97.fateubw.common.network.S2CScreenShake;
+import io.github.flemmli97.fateubw.common.particles.SwirlingCylinderData;
 import io.github.flemmli97.fateubw.common.particles.trail.provider.entity.EntityWeaponTrailProvider;
 import io.github.flemmli97.fateubw.common.registry.FateAttributes;
 import io.github.flemmli97.fateubw.common.registry.FateDataComponents;
@@ -31,9 +30,10 @@ import io.github.flemmli97.tenshilib.common.entity.animated.AnimationHandler;
 import io.github.flemmli97.tenshilib.common.entity.animated.AnimationState;
 import io.github.flemmli97.tenshilib.common.entity.animated.AnimationsBuilder;
 import io.github.flemmli97.tenshilib.common.particle.AdvancedParticleContainer;
-import io.github.flemmli97.tenshilib.common.particle.data.CirclingData;
+import io.github.flemmli97.tenshilib.common.particle.data.ColorData;
+import io.github.flemmli97.tenshilib.common.particle.data.EntityFollowData;
 import io.github.flemmli97.tenshilib.common.particle.data.ParticleMetaData;
-import io.github.flemmli97.tenshilib.common.utils.math.MathUtils;
+import io.github.flemmli97.tenshilib.common.particle.data.ScaleData;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
@@ -56,6 +56,7 @@ import net.tslat.smartbrainlib.util.BrainUtils;
 import org.joml.Vector4f;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 public class Gilgamesh extends BaseServant implements OnProjectileHit {
@@ -85,7 +86,13 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
     public static final String LEAP = BUILDER.add("leap", AnimationsBuilder.definition(0.96)
             .marker("leap", 0.32));
     public static final String EA = BUILDER.add("ea", AnimationsBuilder.definition(5)
-            .marker("start_attack", 0.32).marker("attack", 3.72));
+            .marker("start_attack", 0.32).marker("wind_end", 3.6)
+            .marker("charge_above_start", 2.48).marker("charge_above_end", 3.72)
+            .marker("attack", 3.72));
+    public static final String EA_FULL = BUILDER.add("ea_full", AnimationsBuilder.definition(12.56)
+            .marker("start_attack", 0.32).marker("wind_end", 10.52)
+            .marker("charge_above_start", 6.76).marker("charge_above_end", 10.72)
+            .marker("attack", 10.72));
 
     public static final String DEATH = BUILDER.add("death", AnimationsBuilder.definition(4.6).infinite());
     public static final String SUMMON = BUILDER.add("summon", AnimationsBuilder.definition(2.));
@@ -185,7 +192,7 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide) {
-            this.heldEquipmentHandler.setInUse(this.getAnimationHandler().isCurrent(EA) || this.healthBelow(0.5f));
+            this.heldEquipmentHandler.setInUse(this.getAnimationHandler().isCurrent(EA, EA_FULL) || this.healthBelow(0.5f));
             this.hitChains.removeIf(chains -> !chains.isAlive());
         }
     }
@@ -202,10 +209,13 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
 
     @Override
     public void handleAttack(AnimationState anim) {
-        if (anim.is(EA)) {
+        if (anim.is(EA, EA_FULL)) {
             if (anim.isAt("start_attack")) {
                 this.startUsingItem(InteractionHand.MAIN_HAND);
                 this.getMainHandItem().set(FateDataComponents.GLOWING_ITEM.get(), Unit.INSTANCE);
+            }
+            if (anim.isPast("start_attack") && !anim.isPast("wind_end")) {
+                S2CScreenShake.sendAround(this, 32, 2, 0.5f);
             }
             if (!anim.isAt("attack")) {
                 this.setTargetPositionFromAttackTarget();
@@ -270,7 +280,7 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        if (this.getAnimationHandler().isCurrent(EA) && this.isNoblePhantasmImmune(source)) {
+        if (this.getAnimationHandler().isCurrent(EA, EA_FULL) && this.isNoblePhantasmImmune(source)) {
             return true;
         }
         return super.isInvulnerableTo(source);
@@ -288,6 +298,22 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
                 dir = new Vec3(dir.x(), 0, dir.z()).normalize().scale(5);
                 entity.setDeltaMovement(entity.getDeltaMovement().add(dir).add(0, 0.3, 0));
             }
+            AdvancedParticleContainer.make(new SwirlingCylinderData(FateParticles.SWIRLING_CYLINDER.get(),
+                            this.getBbWidth() * 1.5f, this.getBbWidth() * 1.5f, this.getBbHeight() * 2,
+                            150 / 255f, 0, 0, 0.8f,
+                            150 / 255f, 0, 0, 0,
+                            15, SwirlingCylinderData.Type.NOISE))
+                    .addData(new EntityFollowData(this))
+                    .addData(new ColorData(new Vector4f(1, 1, 1, 0), Optional.of(new Vector4f(1)), 4))
+                    .add(this.level(), this.getX(), this.getY(), this.getZ());
+            AdvancedParticleContainer.make(new SwirlingCylinderData(FateParticles.SWIRLING_CYLINDER.get(),
+                            this.getBbWidth() * 1.5f, this.getBbWidth() * 1.5f, this.getBbHeight() * 2,
+                            0, 0, 0, 0.2f,
+                            0, 0, 0, 0,
+                            15, SwirlingCylinderData.Type.NOISE))
+                    .addData(new EntityFollowData(this))
+                    .addData(new ColorData(new Vector4f(1, 1, 1, 0), Optional.of(new Vector4f(1)), 4))
+                    .add(this.level(), this.getX(), this.getY(), this.getZ());
             for (int i = 0; i < 16; i++) {
                 float red = (150 + this.getRandom().nextInt(100)) / 255f;
                 float col = (10 + this.getRandom().nextInt(200)) / 255f;
@@ -295,20 +321,15 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
                     col = 0.1f;
                     red = 0.1f;
                 }
-                AdvancedParticleContainer.make(new TrailParticleData(FateParticles.TRAIL.get(),
-                                TrailInfo.builder(new ParticlePositionProvider.ParticlePositionData(MathUtils.NORMAL_Y, 6))
-                                        .setColor(red, col, col, 0.7f)
-                                        .setColor2(red, col, col, 0.7f)
-                                        .setWidth(0.03f)
-                                        .setWidth2(0.03f)
-                                        .build()))
-                        .addData(new CirclingData((float) ((this.getRandom().nextDouble() * 0.15 + 1) * this.getBbWidth()), 0, this.getRandom().nextInt() * 360, 80, MathUtils.NORMAL_Y))
-                        .addData(new ParticleMetaData(10, false, 0))
-                        .add(this.level(), this.getX(), this.getY(this.getRandom().nextDouble() * 1.2), this.getZ());
+                AdvancedParticleContainer.make(FateParticles.LIGHTNING_SPARK.get())
+                        .addData(new ScaleData(0.3f + this.getRandom().nextFloat() * 0.2f))
+                        .addData(new ColorData(red, col, col, 0.8f))
+                        .addData(new ParticleMetaData(5, false, 0))
+                        .add(this.level(), this.getRandomX(8), this.getY(this.getRandom().nextDouble() * 7 - 2), this.getRandomZ(8));
             }
             return false;
         }
-        return !this.getAnimationHandler().isCurrent(EA) && super.hurt(damageSource, damage);
+        return !this.getAnimationHandler().isCurrent(EA, EA_FULL) && super.hurt(damageSource, damage);
     }
 
     @Override
@@ -323,7 +344,7 @@ public class Gilgamesh extends BaseServant implements OnProjectileHit {
 
     @Override
     protected boolean ignoreExternalMobInfluence() {
-        return this.getAnimationHandler().isCurrent(EA);
+        return this.getAnimationHandler().isCurrent(EA, EA_FULL);
     }
 
     @Override

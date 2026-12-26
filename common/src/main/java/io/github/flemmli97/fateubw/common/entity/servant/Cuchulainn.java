@@ -171,7 +171,7 @@ public class Cuchulainn extends BaseServant implements InteractableMobExt {
         super(entityType, level);
         this.gaeBolgThrowTick = this.createCooldown("gae_bolg_tick", ConstantValue.exactly(100)).persist();
         this.battleContinueDuration = this.createCooldown("battle_continue_duration", this.props().getConfig(ServantExtraData.BATTLE_CONTINUE_DURATION)).persist();
-        this.leapCooldown = this.createCooldown("leapCooldown", UniformGenerator.between(150, 300));
+        this.leapCooldown = this.createCooldown("leapCooldown", UniformGenerator.between(80, 170));
     }
 
     @Override

@@ -2,6 +2,7 @@ package io.github.flemmli97.fateubw.common.entity.misc;
 
 import io.github.flemmli97.fateubw.client.ShakeHandler;
 import io.github.flemmli97.fateubw.common.config.CommonConfig;
+import io.github.flemmli97.fateubw.common.network.S2CAttackDebug;
 import io.github.flemmli97.fateubw.common.registry.FateDamageTypes;
 import io.github.flemmli97.fateubw.common.registry.FateEntities;
 import io.github.flemmli97.fateubw.common.registry.FateParticles;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 public class EnumaElish extends BaseBeam {
 
     public static final float RADIUS = 2.5f;
-    public static final float RANGE = 28;
+    public static final float RANGE = 32;
 
     private Vec3 dir, up, side;
 
@@ -35,9 +36,10 @@ public class EnumaElish extends BaseBeam {
 
     public EnumaElish(Level level, LivingEntity shooter) {
         super(FateEntities.EA.get(), level, shooter);
-        Vec3 dir = shooter.getLookAngle();
+        Vec3 dir = shooter.getViewVector(1);
         Vec3 off = new Vec3(dir.x, 0, dir.z).normalize().scale(shooter.getBbWidth() * 0.5);
         this.setPos(this.getX() + off.x, this.getY(), this.getZ() + off.z);
+        this.setRotationToDir(dir.x(), dir.y(), dir.z(), 0);
     }
 
     @Override
@@ -63,6 +65,14 @@ public class EnumaElish extends BaseBeam {
     @Override
     public boolean canStartDamage() {
         return this.livingTicks > 2 && this.livingTicks + 2 < this.livingTickMax();
+    }
+
+    @Override
+    public void updateHitDetectBox() {
+        super.updateHitDetectBox();
+        if (!this.level().isClientSide() && this.hitObb != null)
+            S2CAttackDebug.sendDebugPacket(this.hitObb, S2CAttackDebug.EnumAABBType.ATTACK, this);
+
     }
 
     @Override
@@ -95,7 +105,7 @@ public class EnumaElish extends BaseBeam {
                 ShakeHandler.shakeScreen(this.position(), this.getRange() + 4, 3, 1.5f);
             }
         } else if (this.livingTicks == 1) {
-            this.playSound(FateSounds.EA_SHOOT.get(), 0.8f, (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + 0.5f);
+            this.playSound(FateSounds.EA_SHOOT.get(), 2, (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + 0.5f);
         }
     }
 

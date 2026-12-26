@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.flemmli97.fateubw.Fate;
+import io.github.flemmli97.fateubw.client.render.FateRenderUtils;
 import io.github.flemmli97.fateubw.common.particles.SwirlingCylinderData;
 import io.github.flemmli97.tenshilib.client.render.RenderUtils;
 import net.minecraft.Util;
@@ -30,8 +31,8 @@ import java.util.function.Function;
 
 public class SwirlingCylinderParticle extends Particle {
 
-    private static final ResourceLocation TEXTURE = Fate.modRes("textures/particle/swirling_noise.png");
-    private static final ResourceLocation TEXTURE_2 = Fate.modRes("textures/particle/swirling_noise_base.png");
+    private static final ResourceLocation TEXTURE = Fate.modRes("textures/particle/swirling_lines.png");
+    private static final ResourceLocation TEXTURE_2 = Fate.modRes("textures/particle/swirling_lines_base.png");
 
     private final SwirlingCylinderData data;
     private float scale = 1;
@@ -48,7 +49,8 @@ public class SwirlingCylinderParticle extends Particle {
     }
 
     public static ParticleRenderType[] getRenderTypes() {
-        return new ParticleRenderType[]{SWIRLING_CYLINDER_PARTICLE.apply(TEXTURE), SWIRLING_CYLINDER_PARTICLE.apply(TEXTURE_2)};
+        return new ParticleRenderType[]{SWIRLING_CYLINDER_PARTICLE.apply(TEXTURE), SWIRLING_CYLINDER_PARTICLE.apply(TEXTURE_2),
+                SWIRLING_CYLINDER_PARTICLE.apply(FateRenderUtils.RIDGED_NOISE)};
     }
 
     @Override
@@ -81,7 +83,7 @@ public class SwirlingCylinderParticle extends Particle {
         // Texture is fixed per render type so need to have 2 particle types
         // Can't use atlas due to wrapping
         float alphaMult = this.alpha * Mth.sin(prog * Mth.PI);
-        if (this.data.base()) {
+        if (this.data.textureType() == SwirlingCylinderData.Type.BASE) {
             RenderUtils.renderCylinder(buffer, stack,
                     this.rCol * this.data.r1(), this.gCol * this.data.g1(), this.bCol * this.data.b1(), alphaMult * this.data.a1(),
                     this.rCol * this.data.r2(), this.gCol * this.data.g2(), this.bCol * this.data.b2(), alphaMult * this.data.a2(),
@@ -94,13 +96,18 @@ public class SwirlingCylinderParticle extends Particle {
                     this.rCol * this.data.r2(), this.gCol * this.data.g2(), this.bCol * this.data.b2(), alphaMult * this.data.a2(),
                     this.scale * this.data.width1(), this.scale * this.data.width2(), 20, this.scale * this.data.height(),
                     LightTexture.FULL_BRIGHT,
-                    this.baseOffset, this.baseOffset + offset, this.baseOffset + 1, this.baseOffset + 1 + offset);
+                    this.baseOffset + offset, this.baseOffset + offset, this.baseOffset + 1 + offset, this.baseOffset + 1 + offset);
         }
     }
 
     @Override
     public ParticleRenderType getRenderType() {
-        return SWIRLING_CYLINDER_PARTICLE.apply(Fate.modRes("textures/misc/ridged_noise.png"));
+        ResourceLocation texture = switch (this.data.textureType()) {
+            case BASE -> TEXTURE_2;
+            case SWIRL -> TEXTURE;
+            case NOISE -> FateRenderUtils.RIDGED_NOISE;
+        };
+        return SWIRLING_CYLINDER_PARTICLE.apply(texture);
     }
 
     public static final Function<ResourceLocation, ParticleRenderType> SWIRLING_CYLINDER_PARTICLE = Util.memoize(texture -> new ParticleRenderType() {
